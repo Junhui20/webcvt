@@ -35,31 +35,14 @@ webcvt/
 Every new package MUST walk through this pipeline:
 
 ```
-1. architect agent      → design types + interface + /docs/design-notes/<pkg>.md
-2. tdd-guide agent      → write failing tests (RED)
-3. typescript-pro agent → implement until tests pass (GREEN)
-4. code-reviewer agent  → review for quality, API design, naming
-5. security-reviewer    → input parsing, buffer bounds, DoS protection
-6. build-error-resolver → fix build/type errors with minimal diffs
-7. CI green ✅          → merge
+1. Design      → types + interface + /docs/design-notes/<pkg>.md
+2. Test        → write failing tests (RED)
+3. Implement   → until tests pass (GREEN)
+4. Review      → quality, API design, naming
+5. Security    → input parsing, buffer bounds, DoS protection
+6. Build fixes → fix build/type errors with minimal diffs
+7. CI green ✅ → merge
 ```
-
-### When using Claude agents
-
-Invoke via the `Agent` tool with `subagent_type`:
-
-```
-architect          — design, no code
-tdd-guide          — test-first enforcement
-typescript-pro     — implementation
-code-reviewer      — post-code quality review
-security-reviewer  — after input-parsing code
-build-error-resolver — minimal fixes for type errors
-```
-
-The typescript-pro agent handled core, codec-webcodecs, image-canvas, and
-subtitle successfully in Phase 1. Expect each package to take one focused
-agent run plus 1–2 review passes.
 
 ## Writing a new package (template)
 
