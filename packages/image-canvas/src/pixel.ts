@@ -128,9 +128,22 @@ export function createCanvas(width: number, height: number): CanvasLike {
 }
 
 /**
+ * Quality used when the caller gives none, for the formats where it matters.
+ *
+ * It cannot be left to the browser: Chrome encodes an omitted quality at 1.0 from
+ * an OffscreenCanvas but at these values from an HTMLCanvasElement. At 1.0 a photo
+ * comes out about 3× (JPEG) to 8× (WebP, which turns lossless) the size.
+ */
+const DEFAULT_QUALITY: Readonly<Record<string, number>> = {
+  'image/jpeg': 0.92,
+  'image/webp': 0.8,
+};
+
+/**
  * Encodes a canvas to a Blob. Uses OffscreenCanvas.convertToBlob when available,
  * otherwise wraps HTMLCanvasElement.toBlob in a Promise.
  *
+ * @param quality      - 0–1, passed on as given. Omitted: JPEG 0.92, WebP 0.80.
  * @param onToBlobNull - Factory for the error thrown when `toBlob` yields null.
  */
 export async function canvasToBlob(
@@ -139,11 +152,13 @@ export async function canvasToBlob(
   quality?: number,
   onToBlobNull: () => Error = defaultToBlobNullError,
 ): Promise<Blob> {
+  const encodeQuality = quality ?? DEFAULT_QUALITY[mime];
+
   if (typeof (canvas as { convertToBlob?: unknown }).convertToBlob === 'function') {
     const oc = canvas as unknown as {
       convertToBlob(opts: { type: string; quality?: number }): Promise<Blob>;
     };
-    return oc.convertToBlob({ type: mime, quality });
+    return oc.convertToBlob({ type: mime, quality: encodeQuality });
   }
 
   // HTMLCanvasElement path
@@ -160,7 +175,7 @@ export async function canvasToBlob(
         }
       },
       mime,
-      quality,
+      encodeQuality,
     );
   });
 }
@@ -177,7 +192,7 @@ export async function canvasToBlob(
  *
  * @param imageData - Source pixel data (RGBA, 8-bit).
  * @param mime      - Target MIME type, e.g. 'image/png'.
- * @param quality   - Encode quality 0–1 for lossy formats (JPEG, WebP).
+ * @param quality   - Encode quality 0–1 (JPEG, WebP); see {@link canvasToBlob} for the defaults.
  * @param hooks     - Optional typed-error factories.
  */
 export async function imageDataToBlob(

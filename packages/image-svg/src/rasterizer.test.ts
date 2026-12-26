@@ -159,6 +159,17 @@ describe('rasterizeSvg — dimension validation', () => {
     await expect(rasterizeSvg(file, { format: 'image/png' })).resolves.toBeDefined();
   });
 
+  it('leaves an omitted quality to the shared default and passes 0 and 1 through', async () => {
+    const file = makeSvgFile({ width: 10, height: 10 });
+    for (const quality of [undefined, 0, 1]) {
+      await rasterizeSvg(file, { format: 'image/jpeg', quality });
+      expect(mockCanvasInstance.convertToBlob).toHaveBeenLastCalledWith({
+        type: 'image/jpeg',
+        quality: quality ?? 0.92,
+      });
+    }
+  });
+
   it('rejects zero width', async () => {
     const file = makeSvgFile({ width: 0, height: 100 });
     await expect(rasterizeSvg(file, { format: 'image/png' })).rejects.toThrow(

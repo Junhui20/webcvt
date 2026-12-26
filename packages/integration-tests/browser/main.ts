@@ -47,17 +47,25 @@ function toBase64(bytes: Uint8Array): string {
   return btoa(binary);
 }
 
+/** Runs one conversion with ONLY the named backend registered, so nothing can stand in for it. */
+async function runConversion(
+  pkg: PackageName,
+  inputB64: string,
+  from: string,
+  to: string,
+  quality?: number,
+): Promise<string> {
+  const registry = new BackendRegistry();
+  REGISTER[pkg](registry);
+  const input = new Blob([fromBase64(inputB64)]);
+  const result = await convert(input, { format: to, inputFormat: from, quality }, { registry });
+  return toBase64(new Uint8Array(await result.blob.arrayBuffer()));
+}
+
 const harness = {
   isolated: globalThis.crossOriginIsolated,
 
-  /** Runs one conversion with ONLY the named backend registered, so nothing can stand in for it. */
-  async convert(pkg: PackageName, inputB64: string, from: string, to: string): Promise<string> {
-    const registry = new BackendRegistry();
-    REGISTER[pkg](registry);
-    const input = new Blob([fromBase64(inputB64)]);
-    const result = await convert(input, { format: to, inputFormat: from }, { registry });
-    return toBase64(new Uint8Array(await result.blob.arrayBuffer()));
-  },
+  convert: runConversion,
 
   /** Is the public decodeXxx() result something the browser itself accepts as ImageData? */
   async decode(codec: DecoderName, inputB64: string) {
@@ -68,6 +76,17 @@ const harness = {
       height: image.height,
       colorSpace: image.colorSpace,
     };
+  },
+
+  /** Runs `convert` with OffscreenCanvas hidden, as in browsers that only have <canvas>. */
+  async convertWithoutOffscreenCanvas(...args: Parameters<typeof runConversion>) {
+    const saved = globalThis.OffscreenCanvas;
+    Reflect.deleteProperty(globalThis, 'OffscreenCanvas');
+    try {
+      return await runConversion(...args);
+    } finally {
+      globalThis.OffscreenCanvas = saved;
+    }
   },
 
   async imagesToPdf(inputB64: string, mime: string): Promise<string> {

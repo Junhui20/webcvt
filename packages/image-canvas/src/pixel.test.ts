@@ -150,6 +150,37 @@ describe('canvasToBlob', () => {
     await expect(canvasToBlob(canvas, 'image/jpeg', 0.5)).resolves.toBe(blob);
   });
 
+  // OffscreenCanvas and HTMLCanvasElement disagree on an omitted quality (Chrome:
+  // 1.0 vs 0.92 / 0.80), so both must always be handed the same explicit number.
+  describe.each([
+    ['image/jpeg', undefined, 0.92],
+    ['image/webp', undefined, 0.8],
+    ['image/png', undefined, undefined],
+    ['image/bmp', undefined, undefined],
+    ['image/jpeg', 0, 0],
+    ['image/jpeg', 1, 1],
+    ['image/webp', 0, 0],
+    ['image/webp', 1, 1],
+  ])('%s with quality %s', (mime, given, expected) => {
+    it('OffscreenCanvas', async () => {
+      stubOffscreenCanvas(makeCtx());
+      const canvas = createCanvas(4, 4);
+      await canvasToBlob(canvas, mime, given);
+      const oc = canvas as unknown as { convertToBlob: ReturnType<typeof vi.fn> };
+      expect(oc.convertToBlob).toHaveBeenCalledWith({ type: mime, quality: expected });
+    });
+
+    it('HTMLCanvasElement', async () => {
+      const toBlob = vi.fn((cb: (b: Blob | null) => void) => cb(makeBlob(mime)));
+      await canvasToBlob(
+        { width: 4, height: 4, getContext: vi.fn(), toBlob } as never,
+        mime,
+        given,
+      );
+      expect(toBlob).toHaveBeenCalledWith(expect.any(Function), mime, expected);
+    });
+  });
+
   it('rejects with the default error when toBlob yields null', async () => {
     const canvas = {
       width: 4,

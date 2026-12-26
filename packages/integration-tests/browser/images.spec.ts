@@ -108,6 +108,54 @@ for (const to of ['png', 'jpeg', 'webp']) {
 }
 
 // ---------------------------------------------------------------------------
+// Omitted quality: OffscreenCanvas would use 1.0 (3× the bytes) and <canvas> 0.92 / 0.80
+// ---------------------------------------------------------------------------
+
+test('omitted quality means JPEG 0.92 and WebP 0.80, on either kind of canvas', async ({
+  page,
+}) => {
+  const jxl = await convert(page, 'image-jsquash-jxl', PNG, 'png', 'jxl');
+  const cases: ReadonlyArray<readonly [PackageName, string, string, string]> = [
+    ['image-canvas', PNG, 'png', 'jpeg'],
+    ['image-canvas', PNG, 'png', 'webp'],
+    ['image-heic', HEIC, 'heic', 'jpeg'],
+    ['image-heic', HEIC, 'heic', 'webp'],
+    ['image-jsquash-avif', AVIF, 'avif', 'jpeg'],
+    ['image-jsquash-avif', AVIF, 'avif', 'webp'],
+    ['image-jsquash-jxl', jxl, 'jxl', 'jpeg'],
+    ['image-jsquash-jxl', jxl, 'jxl', 'webp'],
+    ['image-jsquash-mozjpeg', JPEG, 'jpeg', 'webp'],
+    ['image-svg', fixture('with-viewbox.svg'), 'svg', 'jpeg'],
+    ['image-svg', fixture('with-viewbox.svg'), 'svg', 'webp'],
+  ];
+  for (const [pkg, input, from, to] of cases) {
+    const run = (quality?: number, offscreen = true) =>
+      page.evaluate(
+        ([offscreen, args]) => {
+          const { webcvt } = globalThis as unknown as Win;
+          return offscreen
+            ? webcvt.convert(...args)
+            : webcvt.convertWithoutOffscreenCanvas(...args);
+        },
+        [offscreen, [pkg, input, from, to, quality]] as [boolean, Parameters<Harness['convert']>],
+      );
+    const label = `${pkg} → ${to}`;
+    const expected = await run(to === 'jpeg' ? 0.92 : 0.8);
+    expect(await run(), label).toBe(expected);
+    expect(await run(undefined, false), `${label}, <canvas>`).toBe(expected);
+    // Explicit extremes are honoured, not replaced by the default. Size only tells for
+    // JPEG: WebP is lossless at 1, and these flat pictures barely shrink at 0.
+    const [lowest, highest] = [await run(0), await run(1)];
+    expect(lowest, label).not.toBe(expected);
+    expect(highest, label).not.toBe(expected);
+    if (to === 'jpeg') {
+      expect(lowest.length, label).toBeLessThan(expected.length);
+      expect(highest.length, label).toBeGreaterThan(expected.length);
+    }
+  }
+});
+
+// ---------------------------------------------------------------------------
 // Decoders promise ImageData — it has to be the browser's own
 // ---------------------------------------------------------------------------
 

@@ -125,8 +125,6 @@ async function encodeCanvas(
       return encodeIco(canvas, bitmap);
     case 'image/bmp':
       return encodeBmp(canvas, bitmap);
-    case 'image/jpeg':
-      return canvasToBlob(canvas, 'image/jpeg', options.quality ?? 0.92);
     default:
       return canvasToBlob(canvas, output.mime, options.quality);
   }

@@ -14,6 +14,7 @@
  * URL.createObjectURL, AbortController.
  */
 
+import { canvasToBlob } from '@catlabtech/webcvt-image-canvas';
 import {
   DEFAULT_RASTER_HEIGHT,
   DEFAULT_RASTER_WIDTH,
@@ -38,7 +39,7 @@ export interface RasterizeOptions {
   readonly height?: number;
   /** Output MIME type. */
   readonly format: 'image/png' | 'image/jpeg' | 'image/webp';
-  /** Encoder quality 0..1 for JPEG/WebP. Ignored for PNG. */
+  /** Encoder quality 0..1 for JPEG/WebP (default 0.92 / 0.80). Ignored for PNG. */
   readonly quality?: number;
   /** CSS color fill for background. Default: transparent (PNG/WebP) or '#fff' (JPEG). */
   readonly background?: string;
@@ -53,8 +54,6 @@ interface CanvasLike {
     contextId: '2d',
     options?: { alpha?: boolean },
   ): CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
-  convertToBlob?: (options?: { type?: string; quality?: number }) => Promise<Blob>;
-  toBlob?: (callback: (blob: Blob | null) => void, type?: string, quality?: number) => void;
   width: number;
   height: number;
 }
@@ -77,34 +76,6 @@ function createCanvas(width: number, height: number): CanvasLike {
   canvas.width = width;
   canvas.height = height;
   return canvas as unknown as CanvasLike;
-}
-
-async function canvasToBlob(
-  canvas: CanvasLike,
-  type: string,
-  quality: number | undefined,
-): Promise<Blob> {
-  if (typeof canvas.convertToBlob === 'function') {
-    return canvas.convertToBlob({ type, quality });
-  }
-  if (typeof canvas.toBlob === 'function') {
-    return new Promise<Blob>((resolve, reject) => {
-      (canvas.toBlob as NonNullable<CanvasLike['toBlob']>)(
-        (blob) => {
-          if (blob === null) {
-            reject(new SvgRasterizeError('toBlob returned null'));
-          } else {
-            resolve(blob);
-          }
-        },
-        type,
-        quality,
-      );
-    });
-  }
-  throw new SvgRasterizeError(
-    'No canvas-to-blob API available (OffscreenCanvas nor HTMLCanvasElement.toBlob).',
-  );
 }
 
 // ---------------------------------------------------------------------------
@@ -198,7 +169,12 @@ export async function rasterizeSvg(file: SvgFile, opts: RasterizeOptions): Promi
     );
 
     // Step 7: encode.
-    return await canvasToBlob(canvas, opts.format, opts.quality);
+    return await canvasToBlob(
+      canvas,
+      opts.format,
+      opts.quality,
+      () => new SvgRasterizeError('toBlob returned null'),
+    );
   } finally {
     // Trap §9: always revoke the object URL.
     URL.revokeObjectURL(objectUrl);

@@ -988,6 +988,9 @@ importers:
       '@catlabtech/webcvt-core':
         specifier: workspace:^
         version: link:../core
+      '@catlabtech/webcvt-image-canvas':
+        specifier: workspace:^
+        version: link:../image-canvas
     devDependencies:
       '@catlabtech/webcvt-test-utils':
         specifier: workspace:^
