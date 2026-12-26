@@ -18,6 +18,10 @@ Or install it with `npm i -g @catlabtech/webcvt-cli` and run `webcvt`.
 
 `webcvt --help` lists every option. See the [CLI guide](https://github.com/Junhui20/webcvt/blob/main/apps/docs/guide/cli-usage.md) for exit codes and supported conversions.
 
+## Implementation references
+
+This package is original work, written against the [Node.js](https://nodejs.org/api/) documentation for files, streams and processes. The argument parser is hand-written, with no CLI framework. Format detection and conversion come from `@catlabtech/webcvt-core` and the backend packages; see their READMEs for the specifications they follow.
+
 ## License
 
 MIT
