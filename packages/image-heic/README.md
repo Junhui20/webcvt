@@ -81,6 +81,10 @@ The backend gates strictly to HEIC/HEIF inputs with a canvas-encodable output:
 `document`). In Node without a canvas implementation, `canHandle()` returns
 `false` for every pair (decode still works via `decodeHeic()`).
 
+`decodeHeic()` returns a real `ImageData` in browsers and workers. Node has no
+`ImageData`, so there you get a plain object with the same fields: `data` (RGBA
+`Uint8ClampedArray`), `width`, `height` and `colorSpace`.
+
 ## Security limits
 
 | Limit | Value | Error |

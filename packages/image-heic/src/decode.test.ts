@@ -2,7 +2,7 @@
  * Tests for decode.ts — mocks libheif-js for fast, deterministic unit tests.
  */
 
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   makeFakeImage,
   mockDecode,
@@ -50,6 +50,43 @@ describe('decodeHeic — success path', () => {
     mockDecode.mockReturnValueOnce([img]);
     await decodeHeic(new Uint8Array([1]));
     expect(img.free).toHaveBeenCalledOnce();
+  });
+});
+
+describe('decodeHeic — return type', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('returns an instance of the platform ImageData, which canvas requires', async () => {
+    // Same constructor contract as the browser: (data, width, height).
+    class FakeImageData {
+      readonly colorSpace = 'srgb';
+      constructor(
+        readonly data: Uint8ClampedArray,
+        readonly width: number,
+        readonly height: number,
+      ) {
+        if (data.length !== width * height * 4) throw new RangeError('bad ImageData size');
+      }
+    }
+    vi.stubGlobal('ImageData', FakeImageData);
+
+    const result = await decodeHeic(new Uint8Array([1]));
+
+    expect(result).toBeInstanceOf(FakeImageData);
+    expect(result).toMatchObject({ width: 8, height: 8 });
+    expect(Array.from(result.data.slice(0, 4))).toEqual([255, 0, 0, 255]);
+  });
+
+  it('returns a plain object of the same shape where ImageData does not exist (Node)', async () => {
+    vi.stubGlobal('ImageData', undefined);
+
+    const result = await decodeHeic(new Uint8Array([1]));
+
+    expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+    expect(result).toMatchObject({ width: 8, height: 8, colorSpace: 'srgb' });
+    expect(result.data).toHaveLength(8 * 8 * 4);
   });
 });
 

@@ -14,7 +14,8 @@ import { ensureLoaded } from './loader.ts';
  * Decode a HEIC/HEIF byte stream to ImageData (first image only).
  *
  * @param bytes - HEIC/HEIF data as Uint8Array or ArrayBuffer.
- * @returns Decoded pixel data as ImageData (RGBA, 8-bit).
+ * @returns Decoded pixel data (RGBA, 8-bit): a real ImageData wherever the platform
+ *   has one, or a plain `{ data, width, height, colorSpace }` object in Node.
  * @throws {HeicInputTooLargeError} if input exceeds MAX_INPUT_BYTES.
  * @throws {HeicLoadError} if libheif-js fails to load.
  * @throws {HeicDecodeError} if the input is not a decodable HEIF/HEIC file.
@@ -55,12 +56,7 @@ export async function decodeHeic(bytes: Uint8Array | ArrayBuffer): Promise<Image
       throw new HeicDimensionsTooLargeError(width, height, MAX_PIXELS);
     }
 
-    const target = {
-      data: new Uint8ClampedArray(width * height * 4),
-      width,
-      height,
-      colorSpace: 'srgb',
-    } as ImageData;
+    const target = createImageData(width, height);
 
     return await new Promise<ImageData>((resolve, reject) => {
       try {
@@ -68,7 +64,7 @@ export async function decodeHeic(bytes: Uint8Array | ArrayBuffer): Promise<Image
           if (filled == null) {
             reject(new HeicDecodeError('libheif failed to render the HEIC pixels.'));
           } else {
-            resolve(filled as unknown as ImageData);
+            resolve(target);
           }
         });
       } catch (err) {
@@ -85,4 +81,19 @@ export async function decodeHeic(bytes: Uint8Array | ArrayBuffer): Promise<Image
       img.free?.();
     }
   }
+}
+
+/**
+ * Allocates the RGBA buffer libheif renders into.
+ *
+ * Canvas `putImageData()` only accepts a genuine ImageData, never a lookalike
+ * object. Node has no ImageData and no canvas to hand one to, so callers there
+ * get the same fields on a plain object.
+ */
+function createImageData(width: number, height: number): ImageData {
+  const data = new Uint8ClampedArray(width * height * 4);
+  if (typeof globalThis.ImageData === 'function') {
+    return new ImageData(data, width, height);
+  }
+  return { data, width, height, colorSpace: 'srgb' } as ImageData;
 }

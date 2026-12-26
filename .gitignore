@@ -16,6 +16,7 @@ Thumbs.db
 /apps/playground/test-results
 /apps/playground/playwright-report
 /apps/playground/tests/fixtures
+/packages/integration-tests/test-results
 /apps/*/.next
 /apps/*/out
 /apps/*/.vercel

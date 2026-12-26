@@ -28,9 +28,8 @@ registered:
 ## Backends excluded (and why)
 
 - **`image-canvas`, `image-jsquash-avif/jxl/mozjpeg/oxipng`, `image-heic`,
-  `image-animation`, `image-svg`, `image-pdf`** — require browser-only APIs
-  (`OffscreenCanvas` / `createImageBitmap` / WebAssembly codecs / `DOMParser`)
-  that are not available under Node vitest.
+  `image-animation`, `image-svg`, `image-pdf`** — need browser APIs. Covered by the
+  real-browser suite below instead.
 - **`doc-ebook-epub`** — its EPUB reader parses `container.xml` / OPF via
   `data-text`'s `parseXml`, which calls the global **`DOMParser`**. There is no
   Node-native XML DOM, and happy-dom parses XML as HTML (wrong semantics), so the
@@ -58,3 +57,22 @@ committed.
 ```bash
 pnpm turbo run test --filter=@catlabtech/webcvt-integration-tests
 ```
+
+## Real-browser suite
+
+`browser/` runs every image package's public API in real Chrome (Playwright), with
+real files and no mocks. Node has no canvas and no `ImageData`, so unit tests have to
+fake both, and a fake `putImageData` accepts objects the real one rejects.
+
+```bash
+pnpm build
+pnpm --filter @catlabtech/webcvt-integration-tests test:browser
+```
+
+It uses the installed Google Chrome and tests the packages' built `dist/`. Options:
+
+| Variable | Effect |
+| --- | --- |
+| `WEBCVT_SAMPLES=/some/folder` | also convert every image in that folder, e.g. your own phone photos |
+| `WEBCVT_ISOLATED=1` | serve the page cross-origin isolated, which makes `@jsquash` use its multithreaded builds |
+| `WEBCVT_CHROME=/path/to/chrome` | use this Chromium build instead of the installed Chrome |

@@ -2,6 +2,16 @@
 
 All notable changes to `webcvt` are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **`@catlabtech/webcvt-image-heic`** — HEIC/HEIF → PNG/JPEG/WebP failed in every real browser with `Failed to execute 'putImageData' … parameter 1 is not of type 'ImageData'`. `decodeHeic()` returned a plain object typed as `ImageData`; it now returns a real `ImageData` wherever the platform has one. Where there is no `ImageData` (Node), the result is unchanged: a plain `{ data, width, height, colorSpace }` object.
+
+### Added
+
+- **Real-browser image tests** — `pnpm --filter @catlabtech/webcvt-integration-tests test:browser` drives every image package's public API in Chrome with real files. The unit tests mock the canvas and `ImageData`, which is how the HEIC failure went unnoticed. Runs in CI.
+
 ## [0.3.0] — unreleased, tag `v0.3.0` to publish
 
 ### The whole 0.2.x line on npm is broken; this release is the fix

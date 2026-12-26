@@ -1,15 +1,11 @@
 /**
- * Real-wasm smoke test — NO vi.mock. Proves the actual libheif-js wasm bundle
- * loads and runs in Node, even though we have no real .heic sample to decode.
+ * Real-wasm test — NO vi.mock. Runs the actual libheif-js wasm bundle in Node.
  *
- * - preloadHeic() must resolve (wasm instantiates).
- * - decodeHeic(<invalid bytes>) must reject with HeicDecodeError (libheif either
- *   returns zero images or throws inside wasm; both map to HeicDecodeError).
- *
- * This is the closest we can get to end-to-end coverage without a sample file:
- * full-image decode of a genuine HEIC is verified manually / in-browser.
+ * The browser half (canvas, real ImageData) is covered by
+ * packages/integration-tests/browser.
  */
 
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { decodeHeic } from './decode.ts';
 import { HeicDecodeError } from './errors.ts';
@@ -28,5 +24,13 @@ describe('real libheif-js wasm bundle', () => {
     const notAHeic = new Uint8Array([0, 0, 0, 0, 0, 0, 0, 0]);
     const err = await decodeHeic(notAHeic).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(HeicDecodeError);
+  }, 30_000);
+
+  it('decodeHeic() decodes a real HEIC file to RGBA in Node', async () => {
+    const fixture = new URL('../../../tests/fixtures/image/testsrc-64x64.heic', import.meta.url);
+    const image = await decodeHeic(readFileSync(fixture));
+    expect(image).toMatchObject({ width: 64, height: 64, colorSpace: 'srgb' });
+    expect(image.data).toHaveLength(64 * 64 * 4);
+    expect(new Set(image.data).size).toBeGreaterThan(2); // an actual picture, not a blank buffer
   }, 30_000);
 });

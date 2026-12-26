@@ -23,7 +23,8 @@ npm i @catlabtech/webcvt-image-heic libheif-js
 
 All paths decode with libheif (wasm) and re-encode through a canvas pixel-bridge,
 so they need `OffscreenCanvas` (browsers, workers). In Node without a canvas, use
-the lower-level `decodeHeic()` to get raw `ImageData`.
+the lower-level `decodeHeic()` to get the raw RGBA pixels (a plain object with the
+`ImageData` fields, since Node has no `ImageData`).
 
 ## Usage
 

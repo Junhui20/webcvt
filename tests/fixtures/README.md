@@ -18,6 +18,9 @@ the result.
 - `audio/` — short sine-wave samples in various audio containers
 - `video/` — 1-second `testsrc` clips (H.264/AAC + VP8/Vorbis) for the container demuxers
 - `image/` — tiny 64×64 `testsrc` JPEG + PNG (real encoder output) for `doc-pdf` / `comic`
+  - `testsrc-64x64.heic` / `.avif` — the same PNG re-encoded, for the browser tests.
+    ffmpeg cannot write HEIC, so the script wraps its HEVC frame in a minimal HEIF container
+  - `anim-64x64.{gif,apng,webp}` — three-frame animations
 - `font/` — a real TrueType font for the `font` sfnt↔WOFF round-trip tests
 
 ## Why files are committed

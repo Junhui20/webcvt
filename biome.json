@@ -38,6 +38,7 @@
     "ignore": [
       "**/dist/**",
       "**/coverage/**",
+      "packages/integration-tests/test-results/**",
       "**/node_modules/**",
       "**/.turbo/**",
       "**/.next/**",
