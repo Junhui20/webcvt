@@ -7,6 +7,11 @@ All notable changes to `webcvt` are documented in this file. The format is based
 ### Fixed
 
 - **`@catlabtech/webcvt-image-heic`** — HEIC/HEIF → PNG/JPEG/WebP failed in every real browser with `Failed to execute 'putImageData' … parameter 1 is not of type 'ImageData'`. `decodeHeic()` returned a plain object typed as `ImageData`; it now returns a real `ImageData` wherever the platform has one. Where there is no `ImageData` (Node), the result is unchanged: a plain `{ data, width, height, colorSpace }` object.
+- **Security audit (CI)** — Upgraded `examples/nextjs` (`next` 15.5.19 → 16.5.3, `react`/`react-dom` 18.3.1 → 19.3.1, resolving `sharp` → 0.35.6, `postcss` → 8.5.23, `nanoid` → 3.3.20, `source-map-js` → 1.3.0, `baseline-browser-mapping` → 2.11.46, `semver` → 7.8.6) and `@catlabtech/webcvt-api-server` (`hono` 4.12.27 → 4.13.28) so `pnpm audit --prod --audit-level high` (and `--prod` across all severities) passes with zero known vulnerabilities and no ignored advisories.
+
+### Changed
+
+- **Docs (`README.md`, `packages/transcode/README.md`)** — Updated published status from `v0.1.0` / `v0.2.0-prep` to `v0.3.0` (35 published packages on npm), removed the stale pre-release notice, corrected verifiable claims (77 registered formats in core, Mediabunny modularity, `CanvasBackend` browser requirement, and `transcode` video/container-audio support), and listed `@catlabtech/webcvt-transcode`. `docs/supported-formats.md` and `examples/vanilla-html` no longer say the packages are unpublished; the example now imports `@0.3.0`.
 
 ### Added
 

@@ -4,7 +4,7 @@ webcvt is modular: each format lives in its own package, and you install only
 what you need. This page lists what the library can parse/convert today and what
 the [live playground](https://webcvt.pages.dev) wires up out of the box.
 
-> Status: pre-release (v0.1.0 in launch prep). Package names are
+> Status: v0.3.0 is published on npm. Package names are
 > `@catlabtech/webcvt-*`. See the [CHANGELOG](../CHANGELOG.md) for what is and
 > isn't shipped.
 

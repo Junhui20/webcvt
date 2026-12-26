@@ -15,13 +15,9 @@ no `npm install`.**
 
 ## Usage
 
-> **Important:** This page requires `@catlabtech/webcvt-subtitle` to be published on npm
-> (v0.1.0 release pending). The esm.sh CDN import will 404 until the package
-> is live. For local testing today, use [`apps/playground`](../../apps/playground)
-> which runs against the workspace-linked packages.
-
-Once v0.1.0 is published, open `index.html` in any modern browser — no server
-needed:
+Open `index.html` in any modern browser — no server needed. The page loads the
+published `@catlabtech/webcvt-subtitle` from esm.sh, so it needs a network
+connection:
 
 ```bash
 # macOS / Linux
@@ -41,7 +37,7 @@ npx serve examples/vanilla-html
 ## The code
 
 ```js
-import { parseSrt, serializeVtt } from 'https://esm.sh/@catlabtech/webcvt-subtitle@0.1.0';
+import { parseSrt, serializeVtt } from 'https://esm.sh/@catlabtech/webcvt-subtitle@0.3.0';
 
 const srt = await selectedFile.text();
 const track = parseSrt(srt);
@@ -63,7 +59,7 @@ https://esm.sh/<package>@<version>/<subpath>
 ```
 
 Any package published to npm is instantly available. Pin to an exact version
-(`@0.1.0`) for reproducibility in production.
+(`@0.3.0`) for reproducibility in production.
 
 ## Supported formats
 
@@ -72,7 +68,7 @@ Swap the parse/serialize functions to convert between any two:
 
 ```js
 // SRT → ASS
-import { parseSrt, serializeAss } from 'https://esm.sh/@catlabtech/webcvt-subtitle@0.1.0';
+import { parseSrt, serializeAss } from 'https://esm.sh/@catlabtech/webcvt-subtitle@0.3.0';
 const ass = serializeAss(parseSrt(srt));
 ```
 
@@ -80,4 +76,4 @@ const ass = serializeAss(parseSrt(srt));
 
 - [`examples/node-subtitle`](../node-subtitle) — same API, Node.js version
 - [`apps/playground`](../../apps/playground) — full drag-and-drop demo with
-  workspace-linked packages (works today without npm publish)
+  workspace-linked packages

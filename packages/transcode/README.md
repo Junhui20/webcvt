@@ -1,6 +1,6 @@
 # @catlabtech/webcvt-transcode
 
-WebCodecs-first **audio** transcode backend for [webcvt](https://github.com/Junhui20/webcvt). Performs real cross-format audio conversion by chaining `demux → decode → encode → mux` over the container packages and the browser's WebCodecs codecs — no ffmpeg.wasm, no `SharedArrayBuffer`, no cross-origin isolation.
+WebCodecs-first **audio and video** transcode backend for [webcvt](https://github.com/Junhui20/webcvt). Performs real cross-format conversion by chaining `demux → decode → encode → mux` over the container packages and the browser's WebCodecs codecs — no ffmpeg.wasm, no `SharedArrayBuffer`, no cross-origin isolation.
 
 This is the "hardware path": WebCodecs runs in any secure context (HTTPS) and uses the platform's codecs. When a codec pair is unsupported at runtime (e.g. Safari < 26 has no `AudioEncoder`/`AudioDecoder`), `canHandle` returns `false` and routing falls through to the ffmpeg-wasm backend automatically.
 
@@ -33,20 +33,22 @@ registerTranscodeBackend(registry);
 registry.unregister('webcodecs-transcode');
 ```
 
-## v1 audio matrix
+## Supported matrix
 
-**Inputs (decodable):** wav (PCM), mp3, aac (ADTS), flac, opus-in-ogg.
-**Outputs:** wav, opus-in-ogg, opus-in-webm, aac (ADTS), flac.
+**Audio inputs (decodable):** wav (PCM), mp3, aac (ADTS), flac, opus-in-ogg, plus audio-track extraction from mp4 / m4a / webm / mkv.
+**Audio outputs:** wav, opus-in-ogg, opus-in-webm, aac (ADTS), flac.
+**Video transcode:** mp4 (H.264 + AAC) / webm / mkv → webm / mkv (VP9 with VP8 fallback + Opus; emits video-only where `AudioEncoder` is absent).
 
 | To → | Path |
 |---|---|
 | **wav** | decode → interleave int16 PCM → `serializeWav` (no encoder needed) |
 | **ogg / opus** | Opus encode → `serializeOgg` (OpusHead identification packet) |
-| **webm** | Opus encode → `serializeWebm` (OpusHead as `CodecPrivate`, cluster-split for int16 deltas) |
+| **webm / mkv (audio)** | Opus encode → `serializeWebm` (OpusHead as `CodecPrivate`, cluster-split for int16 deltas) |
+| **webm / mkv (video)** | decode H.264/VP8/VP9 → encode VP9 (or VP8 fallback) + optional Opus audio → `serializeWebm` / `serializeMkv` |
 | **aac** | encoder-native ADTS (`aac: { format: 'adts' }`) → concatenate frames |
 | **flac** | FLAC encode (Chromium; probe-gated) → `description ++ frames` |
 
-Off-matrix by design → routed to ffmpeg-wasm: `→ mp3` (no WebCodecs MP3 encoder), `→ ogg(vorbis)` (no Vorbis encoder), `→ mp4/m4a` (no from-scratch mp4 muxer yet), and all video.
+Off-matrix by design → routed to ffmpeg-wasm: `→ mp3` (no WebCodecs MP3 encoder), `→ ogg(vorbis)` (no Vorbis encoder), and `→ mp4/m4a` (no from-scratch mp4 muxer yet).
 
 ## `canHandle` — two-stage, cached
 
@@ -63,7 +65,7 @@ Off-matrix by design → routed to ffmpeg-wasm: `→ mp3` (no WebCodecs MP3 enco
 
 ## Limits
 
-Buffer-all (every serializer takes a complete in-memory model): input is capped at **256 MiB**. mp4/m4a/webm/mkv audio-track inputs and video transcoding are handled by later stages.
+Buffer-all (every serializer takes a complete in-memory model): input is capped at **256 MiB**.
 
 ## License
 

@@ -6,23 +6,19 @@
 [![npm](https://img.shields.io/npm/v/@catlabtech/webcvt-core?label=npm)](https://www.npmjs.com/package/@catlabtech/webcvt-core)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 ![Node](https://img.shields.io/badge/node-%E2%89%A520-brightgreen)
-![Status](https://img.shields.io/badge/status-v0.2.0--prep-orange)
+![Status](https://img.shields.io/badge/status-v0.3.0-brightgreen)
 
 ![webcvt — convert files in your browser. No upload. Hardware-accelerated.](apps/playground/public/og-image.png)
 
 ## Status
 
-**v0.1.0 is on npm** (`@catlabtech/webcvt-*@0.1.0`, 2026-04-23). **v0.2.0 is prepared and pending publish** — it adds the modern image codecs, the full container second passes, and the Phase 7–9 packages (email, EPUB, font, doc-pdf, comic, backend-native, api-server). The tag-triggered release workflow publishes it once the `NPM_TOKEN` secret is set.
+**v0.3.0 is published on npm** (`@catlabtech/webcvt-*@0.3.0`, 2026-09-02). All **35 public packages** share the same version and use `workspace:^` so compatible patches resolve cleanly across the set (plus 2 private workspace packages: `test-utils` and `integration-tests`).
 
-- **34 packages** shipped across Phases 1–9 (`@catlabtech/webcvt-core` + 11 image/codec, 9 container, 2 data/subtitle, 1 email, 1 ebook, 1 font, 1 pdf, 1 comic, 1 CLI, 1 HTTP API, 4 ancillary)
-- **4,986 tests** passing; CI green
-- Phase 3 (core containers, second-pass Minus): **complete** — classic + fragmented MP4, multi-track, avc/hevc/vp9/av1 video, edit lists, iTunes metadata
-- Phase 4 (image, animation, archive, data-text): **complete** (5/5)
-- Phase 4.5 (deferred-format roll-up): **11 shipped** — image: TIFF, TGA, XBM, PCX, XPM, ICNS; data-text: JSONL, TOML, FWF, XML, YAML
-- Phase 5 (launch prep): `@catlabtech/webcvt-cli`, `@catlabtech/webcvt-backend-wasm`, `apps/playground`, `apps/docs`, and the `examples/` are all shipped; **v0.1.0 published to npm 2026-04-23**
-- Phases 6–9 (modern codecs, container second passes, email/EPUB/font/PDF/comic, native + HTTP backends): **complete on `main`, prepared as v0.2.0 — pending the npm publish**
+- **35 published packages** across images (10), audio/video containers (9), foundation & runtime backends (6), email/ebook/font/PDF/comic (5), archives/data/subtitles (3), and CLI/HTTP API (2)
+- **v0.3.0 highlights**: WebCodecs-first `@catlabtech/webcvt-transcode` (audio + `mp4`/`webm`/`mkv` → `webm`/`mkv` video, no COOP/COEP required), `data-text` cross-format bridge, `archive-zip` ZIP ↔ TAR conversion, uniform `registerXxx()` helpers, and `ConvertOptions.inputFormat` / `filename` routing
+- **Unreleased on `main`**: browser-verified HEIC `ImageData` fix, real-Chrome image integration tests, and security dependency updates — see [`CHANGELOG.md`](./CHANGELOG.md)
 
-See [`plan.md`](./plan.md) for the full project plan,
+See [`plan.md`](./plan.md) for the historical project plan,
 [`CHANGELOG.md`](./CHANGELOG.md) for release notes, and
 [`CONTRIBUTING.md`](./CONTRIBUTING.md) for how to contribute or resume work.
 
@@ -31,11 +27,16 @@ Try the live demo: **[webcvt.pages.dev](https://webcvt.pages.dev)** — drag a f
 ## What is it
 
 A modular TypeScript library that converts files **in the browser**, using
-WebCodecs for hardware acceleration and `ffmpeg.wasm` only as a legacy
-fallback. Same code runs in Node.js and Cloudflare Workers.
+Canvas and WebCodecs where available and `ffmpeg.wasm` only as a lazy-loaded
+fallback. Pure-JS packages (containers, subtitles, data-text, archives, email,
+EPUB, font, PDF/comic writers, and the Hono API server) also run in Node.js and
+Cloudflare Workers; Canvas and WebCodecs backends target browsers, and
+`@catlabtech/webcvt-backend-native` provides a Node-only CLI escape hatch.
 
-Target: match Transmute.sh's 200+ formats and 2,000+ conversion pairs, but
-as a tree-shakable browser library instead of a Docker server.
+`@catlabtech/webcvt-core` currently registers **77 format descriptors** across
+images, audio/video containers, subtitles, data/text, archives, email, ebooks,
+fonts, and PDF/comics (plus optional `backend-wasm` and Node-only
+`backend-native` fallback paths).
 
 ### Browser requirements
 
@@ -52,11 +53,11 @@ as a tree-shakable browser library instead of a Docker server.
 | | ffmpeg.wasm | Transmute | Mediabunny | **webcvt** |
 |---|---|---|---|---|
 | Mode | browser | server (Docker) | browser | **browser-first** |
-| Bundle | 30 MB | N/A | ~50 KB | **5–500 KB (modular)** |
-| HW accel | ❌ | ✅ native | ✅ | **✅** |
+| Bundle | ~30 MB | N/A | modular (tree-shakable) | **modular per package (WASM lazy-loaded)** |
+| HW accel | ❌ | ✅ native | ✅ | **✅ (WebCodecs)** |
 | TS-native | ⚠️ | ❌ | ✅ | **✅** |
-| Modular | ❌ | ❌ | ⚠️ | **✅** |
-| Scope | AV only | 200+ formats | AV only | **200+ formats** |
+| Modular | ❌ | ❌ | ✅ | **✅** |
+| Scope | AV only | 200+ formats (server tools) | AV only | **77 registered formats (images, AV, text, archives, docs)** |
 
 ## Packages
 
@@ -66,9 +67,10 @@ Live list grows as Phases complete. See [plan.md §3](./plan.md) for the full ro
 
 - `@catlabtech/webcvt-core` — public API, types, format detector, backend registry, capability probe
 - `@catlabtech/webcvt-codec-webcodecs` — hardware-accelerated encode/decode adapter
-- `@catlabtech/webcvt-test-utils` — shared test fixtures + byte helpers
+- `@catlabtech/webcvt-transcode` — WebCodecs-first audio/video transcode backend (no COOP/COEP required)
 - `@catlabtech/webcvt-backend-wasm` — ffmpeg.wasm fallback (lazy-loaded; ~203 MIME pairs)
 - `@catlabtech/webcvt-backend-native` — **Node-only** server escape hatch: spawns ffmpeg/pandoc/libreoffice/ghostscript when installed (no shell; safe argv)
+- `@catlabtech/webcvt-test-utils` *(workspace-private, not on npm)* — shared test fixtures + byte helpers
 
 ### Audio + video containers
 
@@ -117,27 +119,26 @@ Live list grows as Phases complete. See [plan.md §3](./plan.md) for the full ro
 
 ### Planned
 
-See [plan.md §6 Roadmap](./plan.md). Phases 1–9 are complete on `main` and prepared
-as **v0.2.0** (pending publish). What remains is the irreducible third-party-wasm-dep
-tier — MOBI/AZW ebooks, SQLite, Parquet/Arrow, legacy-image wasm (PSD/JP2/…), and
-RAR/7z comic decode — each shipping behind a lazy optional dependency as demand warrants.
+See [plan.md §6 Roadmap](./plan.md). Phases 1–9 are published on npm as
+**v0.3.0**. Deferred third-party-wasm formats (MOBI/AZW ebooks, SQLite,
+Parquet/Arrow, legacy-image wasm such as PSD/JP2, and RAR/7z comic decode) are
+not implemented and remain optional future work.
 
 ## Quickstart
 
 ### Install
 
-Install only the packages you need — the browser bundle stays in the 5–500 KB
-range instead of ffmpeg.wasm's ~30 MB.
+Install only the packages you need — packages are published on npm under
+`@catlabtech/webcvt-*` (`v0.3.0`):
 
 ```bash
-# Images in the browser:
+# Images in the browser (Canvas API):
 npm install @catlabtech/webcvt-core @catlabtech/webcvt-image-canvas
-# …or just MP3:
+# Subtitles (browser, Node.js, or Cloudflare Workers):
+npm install @catlabtech/webcvt-subtitle
+# MP3 container parsing:
 npm install @catlabtech/webcvt-core @catlabtech/webcvt-container-mp3
 ```
-
-> Pre-release: packages publish to npm with the v0.1.0 release. Until then, use
-> the workspace from a clone (see [Development](#development)) or the live demo.
 
 See the full [supported-formats matrix](./docs/supported-formats.md).
 
@@ -146,19 +147,20 @@ See the full [supported-formats matrix](./docs/supported-formats.md).
 pick a target format, download the result. Zero network requests. Or use the
 hosted demo at **[webcvt.pages.dev](https://webcvt.pages.dev)**.
 
-### Use it in Node.js
+### Basic usage
 
 ```typescript
-// Low-level parse/serialize API (text formats — no setup needed)
+// Low-level parse/serialize API (pure JS — works in browser, Node.js, and Workers)
 import { parseSrt, serializeVtt } from '@catlabtech/webcvt-subtitle';
 const vtt = serializeVtt(parseSrt(srtString));
 ```
 
 ```typescript
-// High-level convert() API (binary formats — browser or Node)
-import { convert, defaultRegistry } from '@catlabtech/webcvt-core';
-import { CanvasBackend } from '@catlabtech/webcvt-image-canvas';
-defaultRegistry.register(new CanvasBackend());
+// High-level convert() API (browser — CanvasBackend requires browser Canvas / OffscreenCanvas)
+import { convert } from '@catlabtech/webcvt-core';
+import { registerCanvasBackend } from '@catlabtech/webcvt-image-canvas';
+
+registerCanvasBackend();
 const result = await convert(pngBlob, { format: 'webp' });
 ```
 

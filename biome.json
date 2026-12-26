@@ -45,7 +45,8 @@
       "**/.vercel/**",
       "**/.wrangler/**",
       "**/out/**",
-      "**/tests/fixtures/**"
+      "**/tests/fixtures/**",
+      "examples/nextjs/next-env.d.ts"
     ]
   },
   "overrides": [
