@@ -190,6 +190,15 @@ describe('cli-spawn integration', () => {
     }
   });
 
+  it('piped input: converts exactly the bytes that were piped in', () => {
+    // Node keeps small piped chunks inside a larger shared buffer.
+    const args = ['--from', 'json', '--to', 'yaml', '-', '-'];
+    const { stdout, stderr, status } = cli(args, { input: Buffer.from('{"a":1}') });
+    expect(stderr).toBe('');
+    expect(status).toBe(0);
+    expect(stdout).toBe('a: 1\n');
+  });
+
   it('stdout path: webcvt tiny.json - --to application/json outputs bytes to stdout', () => {
     const inputBytes = readFileSync(TINY_JSON);
     const { stdout, status } = cliBinary([TINY_JSON, '-', '--to', 'application/json']);

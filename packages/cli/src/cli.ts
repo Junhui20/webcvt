@@ -149,15 +149,9 @@ async function runConvert(args: {
     stderrWrite(`webcvt: using backend: ${backend.name}\n`);
   }
 
-  // Build input Blob — copy to a plain ArrayBuffer to avoid SharedArrayBuffer issues (Trap #7).
-  const plainBuffer =
-    inputBytes.buffer instanceof SharedArrayBuffer
-      ? (() => {
-          const ab = new ArrayBuffer(inputBytes.byteLength);
-          new Uint8Array(ab).set(inputBytes);
-          return ab;
-        })()
-      : (inputBytes.buffer as ArrayBuffer);
+  // Build input Blob. Copy exactly the input bytes: `inputBytes.buffer` can be a larger buffer
+  // that Node shares between reads, or a SharedArrayBuffer (Trap #7).
+  const plainBuffer = new Uint8Array(inputBytes);
   const blob = new Blob([plainBuffer], { type: inputFormat.mime });
 
   const onProgress = args.verbose
