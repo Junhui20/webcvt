@@ -17,11 +17,11 @@ All notable changes to `webcvt` are documented in this file. The format is based
 
 - **Real-browser image tests** — `pnpm --filter @catlabtech/webcvt-integration-tests test:browser` drives every image package's public API in Chrome with real files. The unit tests mock the canvas and `ImageData`, which is how the HEIC failure went unnoticed. Runs in CI.
 
-## [0.3.0] — unreleased, tag `v0.3.0` to publish
+## [0.3.0] — 2026-09-02
 
 ### The whole 0.2.x line on npm is broken; this release is the fix
 
-`@catlabtech/webcvt-core@0.2.0` — still the newest `core` on the registry —
+`@catlabtech/webcvt-core@0.2.0` — the newest `core` on the registry until this release —
 exports only:
 
     BackendRegistry, NoBackendError, UnsupportedFormatError, WebcvtError,
