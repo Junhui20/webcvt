@@ -185,8 +185,19 @@ async function readConvertRequest(
 }
 
 /**
- * Detect the input format: magic bytes first, then the filename hint, then the
- * declared content-type. Returns `undefined` when nothing matches.
+ * MIME types that more than one known format uses (`text/plain`: .env and .fwf).
+ * They name no format in particular, so they are useless as a hint.
+ */
+const AMBIGUOUS_MIMES: ReadonlySet<string> = new Set(
+  knownFormats()
+    .map((format) => format.mime)
+    .filter((mime, i, all) => all.indexOf(mime) !== i),
+);
+
+/**
+ * Detect the input format: magic bytes first, so a wrong label never overrides
+ * the content; then the filename hint, then the declared content-type. Returns
+ * `undefined` when nothing matches.
  */
 async function detectInputFormat(
   blob: Blob,
@@ -195,8 +206,8 @@ async function detectInputFormat(
 ): Promise<FormatDescriptor | undefined> {
   const byHint = await detectFormatWithHint(blob, filename);
   if (byHint) return byHint;
-  if (contentType) return findByMime(contentType);
-  return undefined;
+  const byMime = contentType ? findByMime(contentType) : undefined;
+  return byMime && !AMBIGUOUS_MIMES.has(byMime.mime) ? byMime : undefined;
 }
 
 /**
@@ -264,7 +275,7 @@ export function createApiServer(options: CreateApiServerOptions = {}): Hono {
       );
     }
 
-    const result = await convert(blob, { format: to }, { registry });
+    const result = await convert(blob, { format: to, inputFormat }, { registry });
     const outputFormat = result.format;
     const downloadName = buildDownloadName(filename, outputFormat.ext);
     const outBuffer = await result.blob.arrayBuffer();

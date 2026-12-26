@@ -12,6 +12,7 @@
     "clean": "rm -rf coverage browser/dist test-results .turbo"
   },
   "devDependencies": {
+    "@catlabtech/webcvt-api-server": "workspace:^",
     "@catlabtech/webcvt-archive-zip": "workspace:^",
     "@catlabtech/webcvt-comic": "workspace:^",
     "@catlabtech/webcvt-container-wav": "workspace:^",

@@ -13,6 +13,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@catlabtech/webcvt-core': pkg('core'),
+      '@catlabtech/webcvt-api-server': pkg('api-server'),
       '@catlabtech/webcvt-container-wav': pkg('container-wav'),
       '@catlabtech/webcvt-subtitle': pkg('subtitle'),
       '@catlabtech/webcvt-data-text': pkg('data-text'),

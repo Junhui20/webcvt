@@ -5,6 +5,7 @@ import {
   type ConvertResult,
   type FormatDescriptor,
   WebcvtError,
+  findByExt,
 } from '@catlabtech/webcvt-core';
 import { describe, expect, it } from 'vitest';
 import { createApiServer } from './server.ts';
@@ -181,18 +182,6 @@ describe('POST /convert (raw body)', () => {
     expect(await res.json()).toMatchObject({ error: { code: 'BAD_REQUEST' } });
   });
 
-  it('falls back to the Content-Type when magic detection fails (then core rejects)', async () => {
-    // Non-magic bytes, but a known image/png Content-Type lets the server pass
-    // its own detection; core then re-detects from bytes and reports 415.
-    const res = await makeApp().request('/convert?to=png', {
-      method: 'POST',
-      body: new Uint8Array([0x00, 0x11, 0x22, 0x33]),
-      headers: { 'content-type': 'image/png' },
-    });
-    expect(res.status).toBe(415);
-    expect(await res.json()).toMatchObject({ error: { code: 'UNSUPPORTED_FORMAT' } });
-  });
-
   it('returns 400 when there is no usable Content-Type and no magic match', async () => {
     // A parameter-only Content-Type carries no mime, so detection has nothing
     // to fall back to and the request is rejected as undetectable.
@@ -203,6 +192,84 @@ describe('POST /convert (raw body)', () => {
     });
     expect(res.status).toBe(400);
     expect(await res.json()).toMatchObject({ error: { code: 'BAD_REQUEST' } });
+  });
+});
+
+describe('POST /convert (which input format reaches the backend)', () => {
+  /** Accepts every pair and records how the input was routed. */
+  function recordingApp() {
+    const seen: Array<{ ext: string; type: string }> = [];
+    let ext = '';
+    const app = makeApp({
+      name: 'recorder',
+      async canHandle(input) {
+        ext = input.ext;
+        return true;
+      },
+      async convert(input, output) {
+        seen.push({ ext, type: input.type });
+        return {
+          blob: new Blob([FAKE_OUTPUT]),
+          format: output,
+          durationMs: 0,
+          backend: 'recorder',
+          hardwareAccelerated: false,
+        };
+      },
+    });
+    return { app, seen };
+  }
+
+  const TEXT = new TextEncoder().encode('no magic bytes in here');
+
+  const multipart = (bytes: Uint8Array<ArrayBuffer>, filename: string, type: string) => {
+    const body = new FormData();
+    body.append('file', new Blob([bytes], { type }), filename);
+    body.append('to', 'png');
+    return { path: '/convert', init: { method: 'POST', body } };
+  };
+  const raw = (bytes: Uint8Array<ArrayBuffer>, type: string) => ({
+    path: '/convert?to=png',
+    init: { method: 'POST', body: bytes, headers: { 'content-type': type } },
+  });
+
+  it.each([
+    ['text file, by filename', multipart(TEXT, 'a.srt', 'application/octet-stream'), 'srt'],
+    ['text file, by Content-Type', multipart(TEXT, 'upload', 'application/json'), 'json'],
+    ['raw text body, by Content-Type', raw(TEXT, 'application/x-subrip'), 'srt'],
+    ['Content-Type parameters are ignored', raw(TEXT, 'text/csv; charset=utf-8'), 'csv'],
+    ['filename beats Content-Type', multipart(TEXT, 'a.srt', 'application/json'), 'srt'],
+    ['content beats a wrong filename', multipart(bmpBytes(), 'a.srt', 'image/bmp'), 'bmp'],
+    ['content beats a wrong Content-Type', raw(bmpBytes(), 'application/json'), 'bmp'],
+    ['content beats both being wrong', multipart(bmpBytes(), 'a.json', 'text/csv'), 'bmp'],
+    ['content is enough on its own', raw(bmpBytes(), 'application/octet-stream'), 'bmp'],
+    ['content beats text/plain', multipart(bmpBytes(), 'a.txt', 'text/plain'), 'bmp'],
+  ])('%s', async (_name, { path, init }, ext) => {
+    const { app, seen } = recordingApp();
+    const res = await app.request(path, init);
+    expect(res.status).toBe(200);
+    expect(seen).toEqual([{ ext, type: findByExt(ext)?.mime }]);
+  });
+
+  // text/plain is registered for both .env and .fwf: picking either would
+  // "convert" any .txt file into nonsense and answer 200.
+  it.each([
+    ['multipart', multipart(TEXT, 'notes.txt', 'text/plain')],
+    ['raw body', raw(TEXT, 'text/plain; charset=utf-8')],
+    ['unknown label', multipart(TEXT, 'notes.xyz', 'application/x-unknown')],
+  ])('refuses to guess from an ambiguous or unknown label: %s', async (_name, { path, init }) => {
+    const { app, seen } = recordingApp();
+    const res = await app.request(path, init);
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ error: { code: 'BAD_REQUEST' } });
+    expect(seen).toEqual([]);
+  });
+
+  it('still answers 415 when no backend takes the declared format', async () => {
+    const { path, init } = raw(TEXT, 'application/json');
+    const res = await makeApp().request(path, init);
+    expect(res.status).toBe(415);
+    expect(await res.json()).toMatchObject({ error: { code: 'NO_BACKEND' } });
   });
 });
 

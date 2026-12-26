@@ -1013,6 +1013,9 @@ importers:
 
   packages/integration-tests:
     devDependencies:
+      '@catlabtech/webcvt-api-server':
+        specifier: workspace:^
+        version: link:../api-server
       '@catlabtech/webcvt-archive-zip':
         specifier: workspace:^
         version: link:../archive-zip
