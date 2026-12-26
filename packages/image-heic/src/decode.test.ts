@@ -137,6 +137,25 @@ describe('decodeHeic — error paths', () => {
     ).rejects.toBeInstanceOf(HeicDecodeError);
   });
 
+  it('keeps the default cap when called as files.map(decodeHeic)', async () => {
+    const tooLarge = makeFakeImage(MAX_PIXELS + 1, 1);
+    mockDecode.mockReturnValueOnce([makeFakeImage(8, 8)]).mockReturnValueOnce([tooLarge]);
+    // map() passes the index as the second argument: 0, then 1.
+    const [small, large] = await Promise.allSettled(
+      [new Uint8Array([1]), new Uint8Array([2])].map(decodeHeic),
+    );
+    expect(small).toMatchObject({ status: 'fulfilled', value: { width: 8, height: 8 } });
+    expect(large).toMatchObject({
+      status: 'rejected',
+      reason: { name: 'HeicDimensionsTooLargeError', limitPixels: MAX_PIXELS },
+    });
+  });
+
+  it('ignores a null second argument, which 0.3.0 never looked at', async () => {
+    const callback = decodeHeic as (bytes: Uint8Array, extra: null) => Promise<ImageData>;
+    await expect(callback(new Uint8Array([1]), null)).resolves.toMatchObject({ width: 8 });
+  });
+
   it('throws HeicDecodeError when display() reports failure (null)', async () => {
     mockDecode.mockReturnValueOnce([makeFakeImage(8, 8, true)]);
     await expect(decodeHeic(new Uint8Array([1]))).rejects.toBeInstanceOf(HeicDecodeError);

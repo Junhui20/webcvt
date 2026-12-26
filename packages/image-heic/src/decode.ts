@@ -19,7 +19,7 @@ export interface DecodeHeicOptions {
  * Decode a HEIC/HEIF byte stream to ImageData (first image only).
  *
  * @param bytes - HEIC/HEIF data as Uint8Array or ArrayBuffer.
- * @param options - Optional limits.
+ * @param options - Limits.
  * @returns Decoded pixel data (RGBA, 8-bit): a real ImageData wherever the platform
  *   has one, or a plain `{ data, width, height, colorSpace }` object in Node.
  * @throws {HeicInputTooLargeError} if input exceeds MAX_INPUT_BYTES.
@@ -28,11 +28,22 @@ export interface DecodeHeicOptions {
  * @throws {HeicDimensionsTooLargeError} if the image exceeds the pixel cap. Checked
  *   on the header dimensions, before libheif decodes any pixels.
  */
+export function decodeHeic(
+  bytes: Uint8Array | ArrayBuffer,
+  options: DecodeHeicOptions | undefined,
+): Promise<ImageData>;
+/**
+ * Decode a HEIC/HEIF byte stream to ImageData (first image only), with the default limits.
+ *
+ * Kept as its own signature, and last, so that 0.3.0 code such as `files.map(decodeHeic)`
+ * and `Parameters<typeof decodeHeic>` still compiles.
+ */
+export function decodeHeic(bytes: Uint8Array | ArrayBuffer): Promise<ImageData>;
 export async function decodeHeic(
   bytes: Uint8Array | ArrayBuffer,
-  options: DecodeHeicOptions = {},
+  options?: DecodeHeicOptions,
 ): Promise<ImageData> {
-  const maxPixels = options.maxPixels ?? MAX_PIXELS;
+  const maxPixels = options?.maxPixels ?? MAX_PIXELS;
   const byteLength = bytes.byteLength;
   if (byteLength > MAX_INPUT_BYTES) {
     throw new HeicInputTooLargeError(byteLength, MAX_INPUT_BYTES);
