@@ -198,7 +198,7 @@ importers:
         specifier: workspace:^
         version: link:../core
       hono:
-        specifier: ^4.13.28
+        specifier: ^4
         version: 4.13.28
     devDependencies:
       '@vitest/coverage-v8':
