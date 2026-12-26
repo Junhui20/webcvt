@@ -39,8 +39,10 @@ The full library supports many more formats than the demo wires up — see below
 
 ## Library format support by package
 
-Runtime key: 🌐 browser · 🟢 Node.js · ⚙️ Cloudflare Workers. Most packages run
-in all three; WebCodecs-backed paths require a runtime that provides WebCodecs.
+Every package targets the browser. Many also run in Node.js; the exceptions need a
+browser API: Canvas (most image conversions), WebCodecs (audio/video decode and
+encode), or `DOMParser` (EPUB and XML parsing). Cloudflare Workers have not been
+verified package by package.
 
 ### Images
 
@@ -85,14 +87,14 @@ in all three; WebCodecs-backed paths require a runtime that provides WebCodecs.
 
 | Package | Formats | Notes |
 |---------|---------|-------|
-| `data-text` | JSON, JSONL, CSV, TSV, INI, ENV, TOML, FWF, XML, YAML | Security gates: billion-laughs + XXE (XML/YAML), prototype-pollution (INI/ENV/YAML), depth bombs |
+| `data-text` | JSON, JSONL, CSV, TSV, INI, ENV, TOML, FWF, XML, YAML | Security gates: billion-laughs + XXE (XML/YAML), prototype-pollution (INI/ENV/YAML), depth bombs. XML parsing needs `DOMParser` (not in Node.js) |
 
 ### Email + Ebook + Font
 
 | Package | Formats | Notes |
 |---------|---------|-------|
 | `email` | EML (RFC 5322 + MIME) → text / JSON | Self-written, zero deps; multipart, base64/QP, RFC 2047 encoded-words; depth/size security caps |
-| `doc-ebook-epub` | EPUB (OCF + OPF) → text / HTML / JSON | Read-only; composes `archive-zip` (unzip) + `data-text` (`parseXml`); spine-ordered extraction; `../`-traversal + bomb caps |
+| `doc-ebook-epub` | EPUB (OCF + OPF) → text / HTML / JSON | Read-only; composes `archive-zip` (unzip) + `data-text` (`parseXml`); spine-ordered extraction; `../`-traversal + bomb caps. Needs `DOMParser` (not in Node.js) |
 | `font` | sfnt (TTF/OTF) ↔ WOFF 1.0 | Container repackaging; recomputes checksums + `head.checkSumAdjustment`; per-table zlib; decompression-bomb caps. WOFF2 deferred (Brotli); ttf↔otf outline conversion out of scope |
 | `doc-pdf` | images → multi-page PDF; PDF → JSON (info) | Clean-room PDF writer (no pdfjs/pdf-lib); JPEG via DCTDecode, RGB/gray PNG via Flate+predictor. Read = page count + metadata only (no text extraction) |
 | `comic` | CBZ → PDF | Composes `archive-zip` + `doc-pdf`; natural-sorted pages. CBR/CB7 detected, decode deferred (needs RAR/7z wasm) |

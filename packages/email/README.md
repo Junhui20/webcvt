@@ -37,11 +37,13 @@ import { convert, defaultRegistry } from '@catlabtech/webcvt-core';
 import { EmailBackend } from '@catlabtech/webcvt-email';
 
 defaultRegistry.register(new EmailBackend());
-const txt = await convert(emlBlob, { format: 'txt' });   // plain-text body
-const json = await convert(emlBlob, { format: 'json' });  // lossless structured JSON
+// 'txt' is not a format core knows by name, so pass a full descriptor.
+const TXT = { ext: 'txt', mime: 'text/plain', category: 'document' } as const;
+const txt = await convert(emlBlob, { inputFormat: 'eml', format: TXT });     // plain-text body
+const json = await convert(emlBlob, { inputFormat: 'eml', format: 'json' }); // lossless structured JSON
 ```
 
-> EML has no reliable magic-byte signature, so detection relies on the filename / MIME hint (`message/rfc822`).
+> EML has no reliable magic-byte signature, so pass `inputFormat: 'eml'` or a `filename` ending in `.eml`. The Blob's MIME type alone is not used for detection.
 
 ## Security
 

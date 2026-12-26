@@ -28,10 +28,22 @@ Try the live demo: **[webcvt.pages.dev](https://webcvt.pages.dev)** — drag a f
 
 A modular TypeScript library that converts files **in the browser**, using
 Canvas and WebCodecs where available and `ffmpeg.wasm` only as a lazy-loaded
-fallback. Pure-JS packages (containers, subtitles, data-text, archives, email,
-EPUB, font, PDF/comic writers, and the Hono API server) also run in Node.js and
-Cloudflare Workers; Canvas and WebCodecs backends target browsers, and
-`@catlabtech/webcvt-backend-native` provides a Node-only CLI escape hatch.
+fallback. Canvas and WebCodecs backends target browsers.
+
+These also run in Node.js:
+
+- **Containers** — parse and re-mux; decoding or encoding the audio/video needs
+  WebCodecs
+- **Subtitles**, **archives**, **email**, and **fonts** (TTF ↔ WOFF)
+- **`data-text`** — every format except XML parsing
+- **PDF and comics** — `image-pdf` from JPEG; `doc-pdf` and CBZ → PDF from JPEG
+  and opaque PNG pages
+- **`api-server`** — for inputs with magic bytes; text inputs such as SRT or JSON
+  currently return 415
+- **`backend-native`** — Node-only, drives installed CLI tools
+
+EPUB and `data-text`'s XML parser need `DOMParser`, which browsers have and
+Node.js does not. Cloudflare Workers have not been verified package by package.
 
 `@catlabtech/webcvt-core` currently registers **77 format descriptors** across
 images, audio/video containers, subtitles, data/text, archives, email, ebooks,
@@ -115,7 +127,7 @@ Live list grows as Phases complete. See [plan.md §3](./plan.md) for the full ro
 ### CLI + HTTP API
 
 - `@catlabtech/webcvt-cli` — `npx webcvt in out` Node CLI with optional-dep backend loader
-- `@catlabtech/webcvt-api-server` — `createApiServer()` Hono app (`/convert`, `/formats`, `/health`) for Node/Bun/Deno/Cloudflare Workers
+- `@catlabtech/webcvt-api-server` — `createApiServer()` Hono app (`/convert`, `/formats`, `/health`), tested on Node.js; built on Hono's Fetch API for other runtimes (unverified)
 
 ### Planned
 
@@ -134,7 +146,7 @@ Install only the packages you need — packages are published on npm under
 ```bash
 # Images in the browser (Canvas API):
 npm install @catlabtech/webcvt-core @catlabtech/webcvt-image-canvas
-# Subtitles (browser, Node.js, or Cloudflare Workers):
+# Subtitles (browser or Node.js):
 npm install @catlabtech/webcvt-subtitle
 # MP3 container parsing:
 npm install @catlabtech/webcvt-core @catlabtech/webcvt-container-mp3
@@ -150,7 +162,7 @@ hosted demo at **[webcvt.pages.dev](https://webcvt.pages.dev)**.
 ### Basic usage
 
 ```typescript
-// Low-level parse/serialize API (pure JS — works in browser, Node.js, and Workers)
+// Low-level parse/serialize API (pure JS — works in browsers and Node.js)
 import { parseSrt, serializeVtt } from '@catlabtech/webcvt-subtitle';
 const vtt = serializeVtt(parseSrt(srtString));
 ```

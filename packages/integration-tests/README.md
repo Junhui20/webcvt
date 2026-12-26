@@ -49,8 +49,11 @@ registered:
 Everything is constructed in-memory from tiny inputs — a 48-byte PCM WAV, a ZIP
 built by `archive-zip`'s own `serializeZip`, and short EML / SRT / JSON strings.
 The **only** committed binary reused is `tests/fixtures/font/UbuntuMono-R.ttf`
-(a real sfnt cannot be meaningfully hand-forged). No new binary fixtures are
-committed.
+(a real sfnt cannot be meaningfully hand-forged).
+
+The real-browser suite below is the exception: it converts real image files from
+`tests/fixtures/image/`, including five added for it (`testsrc-64x64.heic`,
+`testsrc-64x64.avif`, `anim-64x64.gif`, `anim-64x64.apng`, `anim-64x64.webp`).
 
 ## Running
 

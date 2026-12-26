@@ -11,16 +11,18 @@ The fastest way to see webcvt in action is the [live playground](https://webcvt.
 ### Node.js (3 lines)
 
 ```bash
-npm i @catlabtech/webcvt-core @catlabtech/webcvt-image-canvas
+npm i @catlabtech/webcvt-core @catlabtech/webcvt-subtitle
 ```
 
 ```ts
 import { convert, defaultRegistry } from '@catlabtech/webcvt-core';
-import { CanvasBackend } from '@catlabtech/webcvt-image-canvas';
+import { SubtitleBackend } from '@catlabtech/webcvt-subtitle';
 
-defaultRegistry.register(new CanvasBackend());
-const result = await convert(inputBlob, { format: 'webp' });
+defaultRegistry.register(new SubtitleBackend());
+const result = await convert(inputBlob, { inputFormat: 'srt', format: 'vtt' });
 ```
+
+Image conversions use the browser's Canvas API, so they do not run in Node.js.
 
 ### Browser (3 lines)
 

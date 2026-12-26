@@ -20,7 +20,7 @@ npm i @catlabtech/webcvt-data-text
 | YAML | yes | yes |
 | INI | yes | yes |
 | ENV | yes | yes |
-| XML | yes | yes |
+| XML | yes (needs `DOMParser`; not in Node.js) | yes |
 | FWF (Fixed-Width) | yes | yes |
 
 ## API

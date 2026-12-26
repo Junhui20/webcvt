@@ -12,6 +12,7 @@ All notable changes to `webcvt` are documented in this file. The format is based
 ### Changed
 
 - **Docs (`README.md`, `packages/transcode/README.md`)** — Updated published status from `v0.1.0` / `v0.2.0-prep` to `v0.3.0` (35 published packages on npm), removed the stale pre-release notice, corrected verifiable claims (77 registered formats in core, Mediabunny modularity, `CanvasBackend` browser requirement, and `transcode` video/container-audio support), and listed `@catlabtech/webcvt-transcode`. `docs/supported-formats.md` and `examples/vanilla-html` no longer say the packages are unpublished; the example now imports `@0.3.0`.
+- **Docs, runtime support** — The docs no longer claim that every package runs in Node.js and Cloudflare Workers. Each group listed for Node.js was run there; EPUB and `data-text`'s XML parser are called out as needing `DOMParser`, and Workers as unverified. The Node.js guide's examples now use backends that work in Node.js, and the `email` and `epub` examples pass full descriptors for `txt`/`html`, which `convert()` does not accept as strings.
 
 ### Added
 

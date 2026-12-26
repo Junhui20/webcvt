@@ -1,13 +1,13 @@
 # Node.js Usage
 
-webcvt works in Node.js ≥ 20. The same packages used in the browser run server-side without modification — backends register themselves against the same `defaultRegistry`.
+webcvt's pure-JS packages work in Node.js ≥ 20 — you register their backends against the same `defaultRegistry` as in the browser. Conversions that need a browser API do not work: Canvas (most image conversions), WebCodecs (audio/video decode and encode), and `DOMParser` (EPUB and XML parsing).
 
 ## Installation
 
 ```bash
-npm i @catlabtech/webcvt-core @catlabtech/webcvt-image-canvas
+npm i @catlabtech/webcvt-core @catlabtech/webcvt-subtitle
 # Or with pnpm:
-pnpm add @catlabtech/webcvt-core @catlabtech/webcvt-image-canvas
+pnpm add @catlabtech/webcvt-core @catlabtech/webcvt-subtitle
 ```
 
 ## Basic conversion
@@ -15,56 +15,38 @@ pnpm add @catlabtech/webcvt-core @catlabtech/webcvt-image-canvas
 ```ts
 import { readFile, writeFile } from 'node:fs/promises';
 import { convert, defaultRegistry } from '@catlabtech/webcvt-core';
-import { CanvasBackend } from '@catlabtech/webcvt-image-canvas';
+import { SubtitleBackend } from '@catlabtech/webcvt-subtitle';
 
 // Register backend once
-defaultRegistry.register(new CanvasBackend());
+defaultRegistry.register(new SubtitleBackend());
 
 // Read input file as a Blob
-const buffer = await readFile('photo.jpg');
-const input = new Blob([buffer], { type: 'image/jpeg' });
+const input = new Blob([await readFile('subtitles.srt')]);
 
-// Convert
-const result = await convert(input, { format: 'webp', quality: 0.85 });
+// Text formats have no magic bytes, so name the input format
+const result = await convert(input, { inputFormat: 'srt', format: 'vtt' });
 
 // Write output
-const outBuffer = Buffer.from(await result.blob.arrayBuffer());
-await writeFile('photo.webp', outBuffer);
+await writeFile('subtitles.vtt', Buffer.from(await result.blob.arrayBuffer()));
 
 console.log(`Done in ${result.durationMs}ms via ${result.backend}`);
 ```
 
-## Full convert() flow with multiple backends
+## Multiple backends
 
-Register multiple backends in priority order. The registry picks the first one that reports `canHandle()` as `true`:
-
-```ts
-import { convert, defaultRegistry } from '@catlabtech/webcvt-core';
-import { CanvasBackend } from '@catlabtech/webcvt-image-canvas';
-import { WasmBackend } from '@catlabtech/webcvt-backend-wasm';
-
-// Canvas backend handles common image formats with no WASM overhead
-defaultRegistry.register(new CanvasBackend());
-// WASM backend handles everything else (video, audio, rare image formats)
-defaultRegistry.register(new WasmBackend());
-
-const result = await convert(input, { format: 'mp4' });
-```
-
-## Subtitle conversion
+Register several backends and the registry picks the first one that reports `canHandle()` as `true`:
 
 ```ts
-import { SubtitleBackend } from '@catlabtech/webcvt-subtitle';
+import { readFile } from 'node:fs/promises';
 import { convert, defaultRegistry } from '@catlabtech/webcvt-core';
-import { readFile, writeFile } from 'node:fs/promises';
+import { DataTextBackend } from '@catlabtech/webcvt-data-text';
+import { FontBackend } from '@catlabtech/webcvt-font';
 
-defaultRegistry.register(new SubtitleBackend());
+defaultRegistry.register(new DataTextBackend());
+defaultRegistry.register(new FontBackend());
 
-const buffer = await readFile('subtitles.srt');
-const input = new Blob([buffer], { type: 'application/x-subrip' });
-const result = await convert(input, { format: 'vtt' });
-
-await writeFile('subtitles.vtt', Buffer.from(await result.blob.arrayBuffer()));
+const yaml = await convert(new Blob(['{"a":1}']), { inputFormat: 'json', format: 'yaml' });
+const woff = await convert(new Blob([await readFile('font.ttf')]), { format: 'woff' });
 ```
 
 ## Direct parser / serializer usage
@@ -85,8 +67,7 @@ const vttText = serializeVtt(track);
 For simple one-off conversions in shell scripts, the CLI is more ergonomic than writing a Node.js script:
 
 ```bash
-npx @catlabtech/webcvt-cli photo.jpg photo.webp
-npx @catlabtech/webcvt-cli subtitles.srt subtitles.vtt
+npx @catlabtech/webcvt-cli --from srt subtitles.srt subtitles.vtt
 ```
 
 See [CLI usage](/guide/cli-usage) for details.

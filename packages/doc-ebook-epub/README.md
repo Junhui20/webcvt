@@ -18,6 +18,9 @@ npm install @catlabtech/webcvt-core \
 
 ## Usage
 
+EPUB parsing needs a global `DOMParser`. Browsers have one; Node.js does not, so
+`parseEpub()` and `EpubBackend` throw `ReferenceError: DOMParser is not defined` there.
+
 ```typescript
 import { parseEpub } from '@catlabtech/webcvt-epub';
 
@@ -34,8 +37,11 @@ import { convert, defaultRegistry } from '@catlabtech/webcvt-core';
 import { EpubBackend } from '@catlabtech/webcvt-epub';
 
 defaultRegistry.register(new EpubBackend());
-const txt = await convert(epubBlob, { format: 'txt' });   // spine text, concatenated
-const html = await convert(epubBlob, { format: 'html' });  // one HTML document
+// 'txt' and 'html' are not formats core knows by name, so pass full descriptors.
+const TXT = { ext: 'txt', mime: 'text/plain', category: 'document' } as const;
+const HTML = { ext: 'html', mime: 'text/html', category: 'document' } as const;
+const txt = await convert(epubBlob, { format: TXT });      // spine text, concatenated
+const html = await convert(epubBlob, { format: HTML });    // one HTML document
 const json = await convert(epubBlob, { format: 'json' });  // metadata + structure
 ```
 

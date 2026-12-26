@@ -59,8 +59,9 @@ That's it. No registry, no backend wiring, no format detection.
 
 ## High-level convert() API
 
-For binary formats (images, audio, video), the `convert()` API from
-`@catlabtech/webcvt-core` is the recommended entry point:
+For binary formats, the `convert()` API from `@catlabtech/webcvt-core` is the
+recommended entry point. This image example is browser-only, because
+`CanvasBackend` needs the Canvas API:
 
 ```js
 import { convert, defaultRegistry } from '@catlabtech/webcvt-core';

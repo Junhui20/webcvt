@@ -17,7 +17,7 @@ hero:
 features:
   - title: Browser-first
     icon: 🌐
-    details: Designed for the browser, with Node.js and Cloudflare Workers reusing the same code. Same API everywhere.
+    details: Designed for the browser. Packages that don't need Canvas, WebCodecs, or DOMParser also run in Node.js with the same API.
   - title: Hardware-accelerated
     icon: ⚡
     details: WebCodecs first; ffmpeg.wasm fallback only when needed. Get the best performance the device can offer.
