@@ -37,7 +37,7 @@ npx serve examples/vanilla-html
 ## The code
 
 ```js
-import { parseSrt, serializeVtt } from 'https://esm.sh/@catlabtech/webcvt-subtitle@0.3.0';
+import { parseSrt, serializeVtt } from 'https://esm.sh/@catlabtech/webcvt-subtitle@0.3.1';
 
 const srt = await selectedFile.text();
 const track = parseSrt(srt);
@@ -59,7 +59,7 @@ https://esm.sh/<package>@<version>/<subpath>
 ```
 
 Any package published to npm is instantly available. Pin to an exact version
-(`@0.3.0`) for reproducibility in production.
+(`@0.3.1`) for reproducibility in production.
 
 ## Supported formats
 
@@ -68,7 +68,7 @@ Swap the parse/serialize functions to convert between any two:
 
 ```js
 // SRT → ASS
-import { parseSrt, serializeAss } from 'https://esm.sh/@catlabtech/webcvt-subtitle@0.3.0';
+import { parseSrt, serializeAss } from 'https://esm.sh/@catlabtech/webcvt-subtitle@0.3.1';
 const ass = serializeAss(parseSrt(srt));
 ```
 

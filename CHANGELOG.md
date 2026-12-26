@@ -4,18 +4,29 @@ All notable changes to `webcvt` are documented in this file. The format is based
 
 ## [Unreleased]
 
+## [0.3.1] — 2026-12-27
+
+A fix release. All 35 public packages move together to 0.3.1. What you will notice after upgrading from 0.3.0:
+
+- **HEIC works in real browsers**, including 48 MP iPhone photos: the default limit is now 52 MP.
+- **JPEG and WebP files are much smaller** when you don't pass `quality`: JPEG is written at 0.92, WebP at 0.80.
+- **WebP without `quality` is now lossy.** It used to come out lossless; pass `quality: 1` to keep that.
+- **`api-server` converts text formats** (SRT, JSON, CSV, …) that it used to refuse with 415. Broken text input now reaches the parser, so it is answered with 500 and the parser's error code.
+
 ### Fixed
 
 - **`@catlabtech/webcvt-image-heic`** — HEIC/HEIF → PNG/JPEG/WebP failed in every real browser with `Failed to execute 'putImageData' … parameter 1 is not of type 'ImageData'`. `decodeHeic()` returned a plain object typed as `ImageData`; it now returns a real `ImageData` wherever the platform has one. Where there is no `ImageData` (Node), the result is unchanged: a plain `{ data, width, height, colorSpace }` object.
 - **JPEG and WebP output far too large when `quality` is omitted** — `OffscreenCanvas` encodes an omitted quality at 1.0, so a 2.2 MB HEIC photo became a 9.0 MB JPEG. The shared `canvasToBlob()` in `@catlabtech/webcvt-image-canvas` now uses JPEG 0.92 and WebP 0.80, Chrome's own `<canvas>` defaults, on both kinds of canvas. This reaches every package that writes JPEG or WebP through a canvas: `image-canvas`, `image-heic`, `image-jsquash-avif`, `image-jsquash-jxl`, `image-jsquash-mozjpeg` (WebP) and `image-svg`, which now shares the helper instead of keeping a copy. **Behaviour change:** WebP without a `quality` used to come out lossless; pass `quality: 1` to keep that. An explicit `quality`, including `0` and `1`, is used as given, and PNG is unaffected.
 - **`@catlabtech/webcvt-image-heic`** — 48 MP iPhone photos (8064×6048) were refused. The default pixel cap is now 52 MP instead of 40 MP, which also covers 50 MP phones; larger images are still refused before any pixel is decoded. `HeicBackend({ maxPixels })` can now raise the cap, not only lower it, and `decodeHeic()` takes the same option.
 - **`@catlabtech/webcvt-api-server`** — Text formats without magic bytes (SRT, JSON, CSV, …) always got a 415, because the server worked out the input format but did not pass it to `convert()`. File content still wins over a wrong filename or `Content-Type`. `text/plain` alone is answered with 400: two formats use it (`.env`, `.fwf`), so it does not say which one is meant.
+- **`@catlabtech/webcvt-cli`** — Small files piped in (`cat data.json | webcvt --from json --to yaml - -`) were converted from the wrong bytes: Node keeps small chunks inside a larger shared buffer, and the CLI read the whole buffer. JSON failed to parse; SRT silently came out as an empty subtitle file. Files given by path were not affected.
 - **Security audit (CI)** — Upgraded `examples/nextjs` (`next` 15.5.19 → 16.5.3, `react`/`react-dom` 18.3.1 → 19.3.1, resolving `sharp` → 0.35.6, `postcss` → 8.5.23, `nanoid` → 3.3.20, `source-map-js` → 1.3.0, `baseline-browser-mapping` → 2.11.46, `semver` → 7.8.6) and `@catlabtech/webcvt-api-server` (`hono` 4.12.27 → 4.13.28) so `pnpm audit --prod --audit-level high` (and `--prod` across all severities) passes with zero known vulnerabilities and no ignored advisories.
 
 ### Changed
 
-- **Docs (`README.md`, `packages/transcode/README.md`)** — Updated published status from `v0.1.0` / `v0.2.0-prep` to `v0.3.0` (35 published packages on npm), removed the stale pre-release notice, corrected verifiable claims (77 registered formats in core, Mediabunny modularity, `CanvasBackend` browser requirement, and `transcode` video/container-audio support), and listed `@catlabtech/webcvt-transcode`. `docs/supported-formats.md` and `examples/vanilla-html` no longer say the packages are unpublished; the example now imports `@0.3.0`.
+- **Docs (`README.md`, `packages/transcode/README.md`)** — Updated published status from `v0.1.0` / `v0.2.0-prep` to `v0.3.0` (35 published packages on npm), removed the stale pre-release notice, corrected verifiable claims (77 registered formats in core, Mediabunny modularity, `CanvasBackend` browser requirement, and `transcode` video/container-audio support), and listed `@catlabtech/webcvt-transcode`. `docs/supported-formats.md` and `examples/vanilla-html` no longer say the packages are unpublished; the example now imports `@0.3.1`.
 - **Docs, runtime support** — The docs no longer claim that every package runs in Node.js and Cloudflare Workers. Each group listed for Node.js was run there; EPUB and `data-text`'s XML parser are called out as needing `DOMParser`, and Workers as unverified. The Node.js guide's examples now use backends that work in Node.js, and the `email` and `epub` examples pass full descriptors for `txt`/`html`, which `convert()` does not accept as strings.
+- **Docs, examples that failed when copied** — The CLI guide described image, audio and video conversions that cannot run in Node.js, and a `--quality` flag that does not exist; it is rewritten from what the CLI does, and the package now has a README. The `api-server` example uses backends that work in Node.js, and its README and description no longer claim Bun, Deno and Workers support, which is unverified. The `doc-pdf`, `comic`, `subtitle` and `backend-native` examples pass the `inputFormat` they need.
 
 ### Added
 

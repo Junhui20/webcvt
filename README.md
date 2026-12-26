@@ -6,17 +6,17 @@
 [![npm](https://img.shields.io/npm/v/@catlabtech/webcvt-core?label=npm)](https://www.npmjs.com/package/@catlabtech/webcvt-core)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 ![Node](https://img.shields.io/badge/node-%E2%89%A520-brightgreen)
-![Status](https://img.shields.io/badge/status-v0.3.0-brightgreen)
+![Status](https://img.shields.io/badge/status-v0.3.1-brightgreen)
 
 ![webcvt — convert files in your browser. No upload. Hardware-accelerated.](apps/playground/public/og-image.png)
 
 ## Status
 
-**v0.3.0 is published on npm** (`@catlabtech/webcvt-*@0.3.0`, 2026-09-02). All **35 public packages** share the same version and use `workspace:^` so compatible patches resolve cleanly across the set (plus 2 private workspace packages: `test-utils` and `integration-tests`).
+**v0.3.1 is the current release on npm** (`@catlabtech/webcvt-*@0.3.1`, 2026-12-27). All **35 public packages** share the same version and use `workspace:^` so compatible patches resolve cleanly across the set (plus 2 private workspace packages: `test-utils` and `integration-tests`).
 
 - **35 published packages** across images (10), audio/video containers (9), foundation & runtime backends (6), email/ebook/font/PDF/comic (5), archives/data/subtitles (3), and CLI/HTTP API (2)
 - **v0.3.0 highlights**: WebCodecs-first `@catlabtech/webcvt-transcode` (audio + `mp4`/`webm`/`mkv` → `webm`/`mkv` video, no COOP/COEP required), `data-text` cross-format bridge, `archive-zip` ZIP ↔ TAR conversion, uniform `registerXxx()` helpers, and `ConvertOptions.inputFormat` / `filename` routing
-- **Unreleased on `main`**: browser-verified HEIC `ImageData` fix, real-Chrome image integration tests, and security dependency updates — see [`CHANGELOG.md`](./CHANGELOG.md)
+- **v0.3.1 fixes**: HEIC conversion works in real browsers and accepts 48 MP iPhone photos, JPEG/WebP output is much smaller when `quality` is omitted, and `api-server` accepts text formats — see [`CHANGELOG.md`](./CHANGELOG.md)
 
 See [`plan.md`](./plan.md) for the historical project plan,
 [`CHANGELOG.md`](./CHANGELOG.md) for release notes, and
@@ -38,8 +38,7 @@ These also run in Node.js:
 - **`data-text`** — every format except XML parsing
 - **PDF and comics** — `image-pdf` from JPEG; `doc-pdf` and CBZ → PDF from JPEG
   and non-interlaced grayscale or RGB PNG (no palette or alpha)
-- **`api-server`** — for inputs with magic bytes; text inputs such as SRT or JSON
-  currently return 415
+- **`api-server`** — with backends that work in Node.js
 - **`backend-native`** — Node-only, drives installed CLI tools
 
 EPUB and `data-text`'s XML parser need `DOMParser`, which browsers have and
@@ -126,13 +125,13 @@ Live list grows as Phases complete. See [plan.md §3](./plan.md) for the full ro
 
 ### CLI + HTTP API
 
-- `@catlabtech/webcvt-cli` — `npx webcvt in out` Node CLI with optional-dep backend loader
+- `@catlabtech/webcvt-cli` — `npx @catlabtech/webcvt-cli` Node.js CLI for subtitles, data files and archives
 - `@catlabtech/webcvt-api-server` — `createApiServer()` Hono app (`/convert`, `/formats`, `/health`), tested on Node.js; built on Hono's Fetch API for other runtimes (unverified)
 
 ### Planned
 
-See [plan.md §6 Roadmap](./plan.md). Phases 1–9 are published on npm as
-**v0.3.0**. Deferred third-party-wasm formats (MOBI/AZW ebooks, SQLite,
+See [plan.md §6 Roadmap](./plan.md). Phases 1–9 are published on npm
+(current version **v0.3.1**). Deferred third-party-wasm formats (MOBI/AZW ebooks, SQLite,
 Parquet/Arrow, legacy-image wasm such as PSD/JP2, and RAR/7z comic decode) are
 not implemented and remain optional future work.
 
@@ -141,7 +140,7 @@ not implemented and remain optional future work.
 ### Install
 
 Install only the packages you need — packages are published on npm under
-`@catlabtech/webcvt-*` (`v0.3.0`):
+`@catlabtech/webcvt-*` (`v0.3.1`):
 
 ```bash
 # Images in the browser (Canvas API):

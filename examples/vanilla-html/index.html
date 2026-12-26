@@ -29,7 +29,7 @@
   <p>A minimal example: no build tool, no bundler. One HTML file, ~15 lines of JavaScript.</p>
 
   <pre><code>&lt;script type="module"&gt;
-  import { parseSrt, serializeVtt } from 'https://esm.sh/@catlabtech/webcvt-subtitle@0.3.0';
+  import { parseSrt, serializeVtt } from 'https://esm.sh/@catlabtech/webcvt-subtitle@0.3.1';
   const srt = await file.text();
   const vtt = serializeVtt(parseSrt(srt));
 &lt;/script&gt;</code></pre>
@@ -42,7 +42,7 @@
   <p><a href="https://github.com/Junhui20/webcvt">Source on GitHub</a> · <a href="https://webcvt.pages.dev">Full playground</a></p>
 
   <script type="module">
-    import { parseSrt, serializeVtt } from 'https://esm.sh/@catlabtech/webcvt-subtitle@0.3.0';
+    import { parseSrt, serializeVtt } from 'https://esm.sh/@catlabtech/webcvt-subtitle@0.3.1';
 
     const fileInput = document.getElementById('file');
     const convertBtn = document.getElementById('convert');

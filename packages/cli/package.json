@@ -1,6 +1,6 @@
 {
   "name": "@catlabtech/webcvt-cli",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Command-line interface for webcvt — thin shell around @catlabtech/webcvt-core",
   "type": "module",
   "bin": {
