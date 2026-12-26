@@ -1,9 +1,8 @@
 /**
  * Hono application factory for the webcvt HTTP convert API.
  *
- * `createApiServer()` returns a framework-agnostic {@link Hono} instance that
- * runs unchanged on Node (via @hono/node-server), Bun, Deno, and Cloudflare
- * Workers. It is a *library*: consumers mount or serve the returned app — this
+ * `createApiServer()` returns a {@link Hono} instance. Tested on Node; Bun, Deno
+ * and Cloudflare Workers are unverified. It is a *library*: consumers mount or serve the returned app — this
  * package never opens a socket itself.
  *
  * IMPORTANT: no backends are registered by default. The app converts using
@@ -144,8 +143,8 @@ async function readConvertRequest(
 
   if (requestContentType.toLowerCase().includes('multipart/form-data')) {
     // Re-parse the already-buffered bytes with the platform multipart parser.
-    // Reconstructing a Response keeps this portable across every runtime that
-    // implements the Fetch API (Node, Bun, Deno, Workers).
+    // Reconstructing a Response relies only on the Fetch API, nothing
+    // Node-specific.
     const form = await new Response(bytes, {
       headers: { 'content-type': requestContentType },
     }).formData();
@@ -234,9 +233,10 @@ function buildDownloadName(original: string | undefined, ext: string): string {
  * @example
  *   import { createApiServer } from '@catlabtech/webcvt-api-server';
  *   import { defaultRegistry } from '@catlabtech/webcvt-core';
- *   import '@catlabtech/webcvt-subtitle'; // registers backends into defaultRegistry
- *   const app = createApiServer();
- *   export default app; // Cloudflare Workers / Bun / Deno
+ *   import { SubtitleBackend } from '@catlabtech/webcvt-subtitle';
+ *   import { serve } from '@hono/node-server';
+ *   defaultRegistry.register(new SubtitleBackend());
+ *   serve({ fetch: createApiServer().fetch, port: 8787 });
  */
 export function createApiServer(options: CreateApiServerOptions = {}): Hono {
   const registry = options.registry ?? defaultRegistry;

@@ -24,14 +24,14 @@ info.pageCount; // 2
 info.title;     // from /Info, if present
 ```
 
-Read via the backend (opt-in registration):
+Read via the backend (opt-in registration). PDF is not auto-detected, so name the input format:
 
 ```typescript
 import { convert, defaultRegistry } from '@catlabtech/webcvt-core';
 import { registerDocPdfBackend } from '@catlabtech/webcvt-doc-pdf';
 
 registerDocPdfBackend(defaultRegistry);
-const json = await convert(pdfBlob, { format: 'json' }); // page count + metadata
+const json = await convert(pdfBlob, { inputFormat: 'pdf', format: 'json' }); // page count + metadata
 ```
 
 ## Limitations

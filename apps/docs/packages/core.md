@@ -25,7 +25,7 @@ import { convert, defaultRegistry } from '@catlabtech/webcvt-core';
 
 const result = await convert(inputBlob, {
   format: 'webp',       // target format (extension string or FormatDescriptor)
-  quality: 0.85,        // quality hint 0-1 (codec-specific meaning)
+  quality: 0.85,        // quality hint 0-1 (meaning and default depend on the backend)
   onProgress: (p) => console.log(p.percent),
   signal: abortController.signal,
 });

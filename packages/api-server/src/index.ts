@@ -2,7 +2,7 @@
  * @catlabtech/webcvt-api-server
  *
  * A Hono-based HTTP convert API for webcvt. Exposes `createApiServer()` which
- * returns a `Hono` app (mount it / serve it on Node, Bun, Deno, or Workers).
+ * returns a `Hono` app to mount or serve (tested on Node).
  *
  * The server registers NO backends by default — register the backend packages
  * you need into the registry you pass (or core's `defaultRegistry`).

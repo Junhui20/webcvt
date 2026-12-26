@@ -22,6 +22,10 @@ import { defaultRegistry } from '@catlabtech/webcvt-core';
 defaultRegistry.register(new CanvasBackend());
 ```
 
+## Default quality
+
+Without a `quality` option, JPEG is written at 0.92 and WebP at 0.80. Pass `quality: 1` for lossless WebP in Chrome.
+
 ## Implementation references
 
 - ICO file format: https://en.wikipedia.org/wiki/ICO_(file_format)

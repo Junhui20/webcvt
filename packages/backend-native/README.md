@@ -19,7 +19,13 @@ import { convert, defaultRegistry } from '@catlabtech/webcvt-core';
 import { registerNativeBackend } from '@catlabtech/webcvt-backend-native';
 
 registerNativeBackend(defaultRegistry); // opt-in; never auto-registers
-const pdf = await convert(docxBlob, { format: 'pdf' }); // → libreoffice --headless --convert-to pdf
+// Core doesn't know Office formats by name, so describe the input in full.
+const DOCX = {
+  ext: 'docx',
+  mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  category: 'document',
+} as const;
+const pdf = await convert(docxBlob, { inputFormat: DOCX, format: 'pdf' }); // → libreoffice --headless --convert-to pdf
 ```
 
 `canHandle` returns `true` only when both (a) the input→output pair is in the routing table **and** (b) the required tool is found on `PATH`. Tool locations can be overridden with `WEBCVT_FFMPEG` / `WEBCVT_PANDOC` / `WEBCVT_LIBREOFFICE` / `WEBCVT_GHOSTSCRIPT`.

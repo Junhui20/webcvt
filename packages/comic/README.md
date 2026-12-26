@@ -33,10 +33,10 @@ import { convert, defaultRegistry } from '@catlabtech/webcvt-core';
 import { ComicBackend } from '@catlabtech/webcvt-comic';
 
 defaultRegistry.register(new ComicBackend());
-const pdf = await convert(cbzBlob, { format: 'pdf' });
+const pdf = await convert(cbzBlob, { inputFormat: 'cbz', format: 'pdf' });
 ```
 
-Pages are sorted in **natural order** (`page2` before `page10`), and non-image entries, `__MACOSX/`, and dotfiles are skipped. CBZ shares ZIP magic bytes, so it's recognised by the `.cbz` filename hint.
+Pages are sorted in **natural order** (`page2` before `page10`), and non-image entries, `__MACOSX/`, and dotfiles are skipped. A CBZ is a ZIP, and is detected as one even when the file is named `.cbz`, so always pass `inputFormat: 'cbz'`.
 
 ## Not supported
 

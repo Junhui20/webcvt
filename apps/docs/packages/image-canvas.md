@@ -30,6 +30,10 @@ defaultRegistry.register(new CanvasBackend());
 
 Then use `convert()` from `@catlabtech/webcvt-core` as normal. The canvas backend is selected automatically for supported format pairs.
 
+## Default quality
+
+Without a `quality` option, JPEG is written at 0.92 and WebP at 0.80. Pass `quality: 1` for lossless WebP in Chrome.
+
 ## Why Canvas?
 
 The Canvas API is zero-cost — it uses the browser's built-in image codecs which are typically hardware-accelerated. This makes `@catlabtech/webcvt-image-canvas` the fastest and smallest backend for common web image formats.

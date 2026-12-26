@@ -29,7 +29,8 @@ import { defaultRegistry, convert } from '@catlabtech/webcvt-core';
 
 defaultRegistry.register(new SubtitleBackend());
 
-const result = await convert(srtBlob, { format: 'vtt' });
+// Text formats have no magic bytes, so name the input format
+const result = await convert(srtBlob, { inputFormat: 'srt', format: 'vtt' });
 ```
 
 ## Direct parser / serializer usage
