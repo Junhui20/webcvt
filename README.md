@@ -37,7 +37,7 @@ These also run in Node.js:
 - **Subtitles**, **archives**, **email**, and **fonts** (TTF ↔ WOFF)
 - **`data-text`** — every format except XML parsing
 - **PDF and comics** — `image-pdf` from JPEG; `doc-pdf` and CBZ → PDF from JPEG
-  and opaque PNG pages
+  and non-interlaced grayscale or RGB PNG (no palette or alpha)
 - **`api-server`** — for inputs with magic bytes; text inputs such as SRT or JSON
   currently return 415
 - **`backend-native`** — Node-only, drives installed CLI tools
