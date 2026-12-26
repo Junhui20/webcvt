@@ -8,6 +8,7 @@
 import type { ConvertOptions, FormatDescriptor } from '@catlabtech/webcvt-core';
 import { BackendRegistry } from '@catlabtech/webcvt-core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { MAX_PIXELS } from './constants.ts';
 import { HeicDimensionsTooLargeError, HeicInputTooLargeError } from './errors.ts';
 
 const { mockDecodeHeic, mockHasPixelBridge, mockImageDataToBlob } = vi.hoisted(() => ({
@@ -141,12 +142,22 @@ describe('HeicBackend.convert — limits & abort', () => {
     expect(mockDecodeHeic).not.toHaveBeenCalled();
   });
 
-  it('throws HeicDimensionsTooLargeError when decoded pixels exceed the cap', async () => {
-    // Decoded mock is 8×8 = 64 px; maxPixels = 10 → too large.
-    const backend = new HeicBackend({ maxPixels: 10 });
-    await expect(backend.convert(heicBlob(), PNG, opts())).rejects.toBeInstanceOf(
+  it.each([
+    [undefined, MAX_PIXELS],
+    [10, 10],
+    [200_000_000, 200_000_000],
+  ])('hands the pixel cap to the decoder: maxPixels %s → %s', async (maxPixels, expected) => {
+    const backend = new HeicBackend({ maxPixels });
+    await backend.convert(heicBlob(), PNG, opts());
+    expect(mockDecodeHeic).toHaveBeenCalledWith(expect.any(Uint8Array), { maxPixels: expected });
+  });
+
+  it('lets HeicDimensionsTooLargeError from the decoder through', async () => {
+    mockDecodeHeic.mockRejectedValueOnce(new HeicDimensionsTooLargeError(12240, 16320, MAX_PIXELS));
+    await expect(new HeicBackend().convert(heicBlob(), PNG, opts())).rejects.toBeInstanceOf(
       HeicDimensionsTooLargeError,
     );
+    expect(mockImageDataToBlob).not.toHaveBeenCalled();
   });
 
   it('throws an AbortError when the signal is already aborted', async () => {

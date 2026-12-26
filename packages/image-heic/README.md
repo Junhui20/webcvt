@@ -90,7 +90,7 @@ The backend gates strictly to HEIC/HEIF inputs with a canvas-encodable output:
 | Limit | Value | Error |
 |---|---|---|
 | Max input bytes | 256 MiB | `HeicInputTooLargeError` |
-| Max pixel count | 40 MP | `HeicDimensionsTooLargeError` |
+| Max pixel count | 52 MP | `HeicDimensionsTooLargeError` |
 
 Both are overridable per-backend via `registerHeicBackend(registry, { maxInputBytes, maxPixels })`.
 
@@ -109,7 +109,7 @@ directive the `@jsquash/*` codecs need.
 | `HeicDecodeError` | `HEIC_DECODE_FAILED` | malformed / unsupported HEIC, or zero images |
 | `HeicEncodeError` | `HEIC_ENCODE_FAILED` | canvas bridge failed to encode the target |
 | `HeicInputTooLargeError` | `HEIC_INPUT_TOO_LARGE` | input > 256 MiB |
-| `HeicDimensionsTooLargeError` | `HEIC_DIMENSIONS_TOO_LARGE` | decoded image > 40 MP |
+| `HeicDimensionsTooLargeError` | `HEIC_DIMENSIONS_TOO_LARGE` | decoded image > 52 MP |
 
 All extend `WebcvtError` from `@catlabtech/webcvt-core`.
 

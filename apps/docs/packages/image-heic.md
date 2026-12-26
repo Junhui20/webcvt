@@ -53,7 +53,7 @@ const jpeg = await imageDataToBlob(imageData, 'image/jpeg', 0.85);
   `script-src 'wasm-unsafe-eval'`.
 - Only the **primary** image of a HEIC is decoded — bursts / image sequences,
   depth maps, and auxiliary images are out of scope for v1.
-- Security caps: 256 MiB max input, 40 MP max image (typed errors on violation).
+- Security caps: 256 MiB max input, 52 MP max image (typed errors on violation).
 
 ## Source
 

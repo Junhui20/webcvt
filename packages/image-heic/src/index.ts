@@ -23,6 +23,7 @@ export {
   MAX_PIXELS,
 } from './constants.ts';
 export { HEIC_FORMAT, HEIF_FORMAT } from './format.ts';
+export type { DecodeHeicOptions } from './decode.ts';
 export { decodeHeic } from './decode.ts';
 export { disposeHeic, preloadHeic } from './loader.ts';
 export { hasPixelBridge, imageDataToBlob } from './pixel-bridge.ts';

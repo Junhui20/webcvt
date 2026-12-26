@@ -10,18 +10,29 @@ import { HeicDecodeError, HeicDimensionsTooLargeError, HeicInputTooLargeError } 
 import type { HeifImage } from './loader.ts';
 import { ensureLoaded } from './loader.ts';
 
+export interface DecodeHeicOptions {
+  /** Override for MAX_PIXELS. */
+  readonly maxPixels?: number;
+}
+
 /**
  * Decode a HEIC/HEIF byte stream to ImageData (first image only).
  *
  * @param bytes - HEIC/HEIF data as Uint8Array or ArrayBuffer.
+ * @param options - Optional limits.
  * @returns Decoded pixel data (RGBA, 8-bit): a real ImageData wherever the platform
  *   has one, or a plain `{ data, width, height, colorSpace }` object in Node.
  * @throws {HeicInputTooLargeError} if input exceeds MAX_INPUT_BYTES.
  * @throws {HeicLoadError} if libheif-js fails to load.
  * @throws {HeicDecodeError} if the input is not a decodable HEIF/HEIC file.
- * @throws {HeicDimensionsTooLargeError} if the decoded image exceeds MAX_PIXELS.
+ * @throws {HeicDimensionsTooLargeError} if the image exceeds the pixel cap. Checked
+ *   on the header dimensions, before libheif decodes any pixels.
  */
-export async function decodeHeic(bytes: Uint8Array | ArrayBuffer): Promise<ImageData> {
+export async function decodeHeic(
+  bytes: Uint8Array | ArrayBuffer,
+  options: DecodeHeicOptions = {},
+): Promise<ImageData> {
+  const maxPixels = options.maxPixels ?? MAX_PIXELS;
   const byteLength = bytes.byteLength;
   if (byteLength > MAX_INPUT_BYTES) {
     throw new HeicInputTooLargeError(byteLength, MAX_INPUT_BYTES);
@@ -52,8 +63,8 @@ export async function decodeHeic(bytes: Uint8Array | ArrayBuffer): Promise<Image
     if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
       throw new HeicDecodeError('HEIC reports invalid dimensions.');
     }
-    if (width * height > MAX_PIXELS) {
-      throw new HeicDimensionsTooLargeError(width, height, MAX_PIXELS);
+    if (width * height > maxPixels) {
+      throw new HeicDimensionsTooLargeError(width, height, maxPixels);
     }
 
     const target = createImageData(width, height);

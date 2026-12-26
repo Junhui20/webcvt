@@ -8,7 +8,7 @@
  * Key invariants:
  * - canHandle() never loads wasm (Trap §1).
  * - AbortSignal is checked between async phases (Trap §5).
- * - MAX_INPUT_BYTES checked before wasm; MAX_PIXELS after decode.
+ * - MAX_INPUT_BYTES checked before wasm; MAX_PIXELS before any pixel is decoded.
  */
 
 import type {
@@ -27,7 +27,7 @@ import {
   MAX_PIXELS,
 } from './constants.ts';
 import { decodeHeic } from './decode.ts';
-import { HeicDimensionsTooLargeError, HeicInputTooLargeError } from './errors.ts';
+import { HeicInputTooLargeError } from './errors.ts';
 import { hasPixelBridge, imageDataToBlob } from './pixel-bridge.ts';
 
 const HEIC_INPUT_MIMES: ReadonlySet<string> = new Set([HEIC_MIME, HEIF_MIME]);
@@ -35,7 +35,7 @@ const HEIC_INPUT_MIMES: ReadonlySet<string> = new Set([HEIC_MIME, HEIF_MIME]);
 export interface HeicBackendOptions {
   /** Override for MAX_INPUT_BYTES. Defaults to 256 MiB. */
   readonly maxInputBytes?: number;
-  /** Override for MAX_PIXELS. Defaults to 40 MP. */
+  /** Override for MAX_PIXELS. Defaults to 52 MP. */
   readonly maxPixels?: number;
 }
 
@@ -79,13 +79,8 @@ export class HeicBackend implements Backend {
     throwIfAborted(signal);
 
     options.onProgress?.({ percent: 30, phase: 'decode' });
-    const imageData = await decodeHeic(bytes);
+    const imageData = await decodeHeic(bytes, { maxPixels: this.maxPixels });
     throwIfAborted(signal);
-
-    const pixels = imageData.width * imageData.height;
-    if (pixels > this.maxPixels) {
-      throw new HeicDimensionsTooLargeError(imageData.width, imageData.height, this.maxPixels);
-    }
 
     options.onProgress?.({ percent: 70, phase: 'bridge' });
     const blob = await imageDataToBlob(imageData, output.mime, options.quality);

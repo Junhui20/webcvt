@@ -110,13 +110,31 @@ describe('decodeHeic — error paths', () => {
     await expect(decodeHeic(new Uint8Array([1]))).rejects.toBeInstanceOf(HeicDecodeError);
   });
 
-  it('throws HeicDimensionsTooLargeError when decoded image exceeds MAX_PIXELS', async () => {
-    // 7000×7000 = 49M > 40M; the check fires BEFORE allocating the RGBA buffer.
-    mockDecode.mockReturnValueOnce([makeFakeImage(7000, 7000)]);
-    await expect(decodeHeic(new Uint8Array([1]))).rejects.toBeInstanceOf(
+  it('refuses more than MAX_PIXELS before any pixel is decoded or allocated', async () => {
+    const image = makeFakeImage(12240, 16320); // a 200 MP phone photo
+    const display = vi.spyOn(image, 'display');
+    mockDecode.mockReturnValueOnce([image]);
+    await expect(decodeHeic(new Uint8Array([1]))).rejects.toMatchObject({
+      name: 'HeicDimensionsTooLargeError',
+      limitPixels: MAX_PIXELS,
+    });
+    expect(display).not.toHaveBeenCalled();
+    expect(image.free).toHaveBeenCalledOnce();
+  });
+
+  it('honours a maxPixels option in both directions', async () => {
+    mockDecode.mockReturnValueOnce([makeFakeImage(8, 8)]);
+    await expect(decodeHeic(new Uint8Array([1]), { maxPixels: 63 })).rejects.toBeInstanceOf(
       HeicDimensionsTooLargeError,
     );
-    expect(MAX_PIXELS).toBe(40_000_000);
+
+    const image = makeFakeImage(MAX_PIXELS + 1, 1);
+    // Stop at display(): getting there is the proof that the higher cap applied.
+    vi.spyOn(image, 'display').mockImplementation((_target, cb) => cb(null));
+    mockDecode.mockReturnValueOnce([image]);
+    await expect(
+      decodeHeic(new Uint8Array([1]), { maxPixels: MAX_PIXELS + 1 }),
+    ).rejects.toBeInstanceOf(HeicDecodeError);
   });
 
   it('throws HeicDecodeError when display() reports failure (null)', async () => {
